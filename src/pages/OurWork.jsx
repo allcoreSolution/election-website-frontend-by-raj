@@ -1,0 +1,233 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  ArrowRight, 
+  Award, 
+  TrendingUp, 
+  MapPin, 
+  Calendar, 
+  ShieldCheck, 
+  CheckCircle2, 
+  PhoneCall,
+  SlidersHorizontal,
+  ChevronRight
+} from 'lucide-react';
+import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../components/common/ui';
+import useFetch from '../hooks/useFetch';
+import { assetUrl } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
+import { fallbackProjects } from '../data/fallbackProjects';
+
+export default function OurWork() {
+  const { site } = useSettings();
+  const { data, loading } = useFetch('/projects?limit=50');
+  const [cat, setCat] = useState('All');
+
+  // Use API items or fallback
+  const items = data?.items?.length > 0 ? data.items : fallbackProjects;
+  
+  // Extract categories
+  const categories = ['All', ...new Set(items.map((p) => p.category))];
+  const shown = items.filter((p) => cat === 'All' || p.category === cat);
+
+  return (
+    <>
+      <Seo 
+        page="work" 
+        title="Our Work & Campaign Case Studies | Janmat360" 
+        description="Explore battleground election victories, case studies, and electoral turnaround strategies executed by Janmat360 across India."
+      />
+
+      {/* Page Hero */}
+      <PageHero 
+        badge="PROVEN TRACK RECORD"
+        title="Battleground Victories & Campaign Case Studies" 
+        text="A portfolio of decisive electoral turnarounds engineered through demographic intelligence, disciplined ground operations, and relentless war room coordination." 
+        crumbs={[['Our Work']]} 
+      />
+
+      {/* Credentials Banner */}
+      <PageStatsStrip stats={[
+        { value: '180+', label: 'Campaigns Steered' },
+        { value: '45M+', label: 'Voters Reached' },
+        { value: '94.8%', label: 'Seat Accuracy' },
+        { value: '14+', label: 'States Active' },
+      ]} />
+
+      {/* Case Studies Section */}
+      <Section className="bg-slate-50 !py-14">
+        {loading && items.length === 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-96" />
+            <Skeleton className="h-96" />
+            <Skeleton className="h-96" />
+          </div>
+        ) : (
+          <>
+            {/* Category Filter Pill Bar */}
+            <div className="max-w-2xl mx-auto text-center mb-10">
+              <h2 className="text-2xl md:text-3xl font-extrabold font-heading text-navy">Featured Campaign Studies</h2>
+              <p className="text-xs sm:text-sm text-muted mt-1">Select an election tier to inspect specific methodologies and voter outcomes.</p>
+
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCat(c)}
+                    className={`rounded-full px-4 py-2 text-xs font-bold transition shadow-sm ${
+                      cat === c
+                        ? 'bg-orange text-white ring-2 ring-orange/30'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-orange hover:bg-orange/5'
+                    }`}
+                  >
+                    {c} {c === 'All' ? `(${items.length})` : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Case Studies Grid */}
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((p) => {
+                const coverImg = p.cover ? assetUrl(p.cover) : 'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1200&q=80';
+
+                return (
+                  <Reveal key={p._id || p.slug}>
+                    <Link
+                      to={`/our-work/${p.slug}`}
+                      className="card group flex h-full flex-col justify-between overflow-hidden !p-0 border-slate-200/90 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-orange hover:shadow-xl hover:shadow-orange/10"
+                    >
+                      {/* Real Image Header */}
+                      <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={coverImg}
+                          alt={p.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                        
+                        {/* Top Badges */}
+                        <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+                          <span className="rounded-full bg-navy/90 px-3 py-1 text-[11px] font-bold text-orange uppercase tracking-wider backdrop-blur-md border border-white/10 shadow-sm">
+                            {p.category}
+                          </span>
+                          {p.year && (
+                            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                              {p.year}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Metric Badge */}
+                        {p.metric && (
+                          <div className="absolute bottom-3.5 right-3.5">
+                            <span className="rounded-xl bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-lg flex items-center gap-1">
+                              <TrendingUp size={13} /> {p.metric}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Content Body */}
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          {p.client && (
+                            <div className="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1.5">
+                              <MapPin size={12} className="text-orange" />
+                              <span className="truncate">{p.client}</span>
+                            </div>
+                          )}
+
+                          <h3 className="text-xl font-bold text-navy group-hover:text-orange transition-colors leading-snug">
+                            {p.title}
+                          </h3>
+
+                          <p className="mt-3 text-xs text-muted leading-relaxed line-clamp-3">
+                            {p.summary}
+                          </p>
+                        </div>
+
+                        {/* Bottom Link Action */}
+                        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange">
+                          <span>Inspect Strategy & Results</span>
+                          <span className="grid h-7 w-7 place-items-center rounded-full bg-orange/10 transition group-hover:bg-orange group-hover:text-white">
+                            <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </Section>
+
+      {/* Confidentiality & Ethics Pledge */}
+      <Section className="bg-white" title="Why Discretion Is Sacred to Us" sub="We manage high-stakes campaigns where discretion and data sovereignty are paramount.">
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
+              <ShieldCheck size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-navy">Strict Non-Disclosure (NDA)</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Every client engagement begins with a comprehensive bilateral NDA. Constituency data, internal polling, and candidate messaging are never shared or repurposed.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
+              <CheckCircle2 size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-navy">Non-Competing Guarantee</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Within any single electoral constituency, Janmat360 exclusively represents only one candidate or party. We never take opposing mandates in the same race.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
+              <Award size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-navy">Verified Public Disclosures</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Case studies featured on this page are authorized disclosures published with generalized identifiers to safeguard client confidentiality.
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      {/* Closing Call to Action */}
+      <Section className="py-10 bg-slate-50">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#040e1f] via-navy to-[#113264] p-8 md:p-14 text-white shadow-xl">
+          <div className="absolute top-0 right-0 -mr-16 -mt-16 h-64 w-64 rounded-full bg-orange/20 blur-3xl pointer-events-none" />
+          
+          <div className="relative flex flex-wrap items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="rounded-full bg-orange/20 px-3.5 py-1 text-xs font-semibold text-orange border border-orange/30">
+                PROVEN RESULTS FOR YOUR SEAT
+              </span>
+              <h2 className="mt-3 text-3xl font-extrabold !text-white md:text-4xl">
+                Want Similar Results in Your Constituency?
+              </h2>
+              <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
+                Connect directly with our strategy directors to review how these case studies map to your constituency's caste dynamics and voter demographics.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/book-consultation" className="btn btn-primary shadow-lg shadow-orange/30 px-6 py-3.5">
+                Book Confidential Strategy Call
+              </Link>
+              <a href={`tel:${site?.phone || '+91 98765 43210'}`} className="btn btn-outline px-5 py-3.5 flex items-center gap-2">
+                <PhoneCall size={16} /> Hotline: {site?.phone || '+91 98765 43210'}
+              </a>
+            </div>
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
