@@ -493,7 +493,7 @@ export default function ProfilePage() {
                   <Clock size={16} className="text-orange" />
                   <div>
                     <div className="font-bold text-navy">Account Created</div>
-                    <div className="text-[11px] text-muted">Registered in Janmat360 Central Command Database</div>
+                    <div className="text-[11px] text-muted">Registered in MatShakti Central Command Database</div>
                   </div>
                 </div>
                 <span className="font-semibold text-slate-700 text-[11px]">

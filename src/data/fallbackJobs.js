@@ -25,7 +25,7 @@ export const FALLBACK_JOBS = [
     type: 'Full-time',
     location: 'New Delhi HQ',
     experience: '2-5 Years in Data Analytics / Psephology',
-    description: 'Janmat360 is seeking an analytical mind who can turn raw booth-level election returns and sample surveys into winning statistical models. You will build swing models, booth categorization frameworks, and candidate performance dashboards.',
+    description: 'MatShakti is seeking an analytical mind who can turn raw booth-level election returns and sample surveys into winning statistical models. You will build swing models, booth categorization frameworks, and candidate performance dashboards.',
     requirements: [
       'Strong proficiency in Python, R, SQL, and GIS mapping tools (QGIS/ArcGIS).',
       'Demonstrated experience analyzing Election Commission of India (ECI) Form 20 booth data.',

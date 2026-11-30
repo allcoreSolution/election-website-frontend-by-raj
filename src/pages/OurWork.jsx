@@ -33,8 +33,8 @@ export default function OurWork() {
     <>
       <Seo 
         page="work" 
-        title="Our Work & Campaign Case Studies | Janmat360" 
-        description="Explore battleground election victories, case studies, and electoral turnaround strategies executed by Janmat360 across India."
+        title="Our Work & Campaign Case Studies | MatShakti" 
+        description="Explore battleground election victories, case studies, and electoral turnaround strategies executed by MatShakti across India."
       />
 
       {/* Page Hero */}
@@ -189,7 +189,7 @@ export default function OurWork() {
             </span>
             <h3 className="text-lg font-bold text-navy">Non-Competing Guarantee</h3>
             <p className="mt-2 text-xs text-muted leading-relaxed">
-              Within any single electoral constituency, Janmat360 exclusively represents only one candidate or party. We never take opposing mandates in the same race.
+              Within any single electoral constituency, MatShakti exclusively represents only one candidate or party. We never take opposing mandates in the same race.
             </p>
           </div>
 

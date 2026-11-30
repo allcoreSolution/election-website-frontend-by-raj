@@ -343,7 +343,7 @@ export default function Home() {
               One Integrated Partner. Total Electoral Command.
             </h2>
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-              Traditional campaigns fail in silos. Janmat360 integrates survey research, field cadre mobilization, and digital media into one disciplined command structure.
+              Traditional campaigns fail in silos. MatShakti integrates survey research, field cadre mobilization, and digital media into one disciplined command structure.
             </p>
 
             <div className="mt-5 space-y-3">
@@ -458,11 +458,11 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Why Choose Janmat360 (Clean White) */}
+      {/* Why Choose MatShakti (Clean White) */}
       <Section className="bg-white !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            Why Candidates Choose Janmat360
+            Why Candidates Choose MatShakti
           </h2>
           <p className="mt-3 text-sm text-slate-600">
             We deploy battle-tested campaign managers directly into your election war room.

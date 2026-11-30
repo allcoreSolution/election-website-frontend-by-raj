@@ -163,7 +163,7 @@ function Manager({ resourceName, cfg }) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `janmat360_${resourceName}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `matshakti_${resourceName}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1313,7 +1313,7 @@ function Manager({ resourceName, cfg }) {
               </div>
               <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">War Room Team & Leadership</h1>
               <p className="mt-1 text-xs text-slate-300 max-w-xl leading-relaxed">
-                Manage Janmat360 political strategists, psephologists, booth-cartographers, and campaign directors listed across the platform.
+                Manage MatShakti political strategists, psephologists, booth-cartographers, and campaign directors listed across the platform.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">

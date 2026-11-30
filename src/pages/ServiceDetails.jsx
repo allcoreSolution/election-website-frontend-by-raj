@@ -85,7 +85,7 @@ export default function ServiceDetails() {
   return (
     <>
       <Seo 
-        title={`${s.title} | Janmat360 Election Services`} 
+        title={`${s.title} | MatShakti Election Services`} 
         description={s.short || s.overview} 
         image={imgUrl} 
       />

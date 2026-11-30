@@ -65,7 +65,7 @@ function AdminLayout() {
 
   useEffect(() => {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m);
-    document.title = 'War Room Admin | Janmat360';
+    document.title = 'War Room Admin | MatShakti';
     return () => m.remove();
   }, []);
 
@@ -263,7 +263,7 @@ function AdminLayout() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-bold text-navy">{admin?.name || 'Administrator'}</div>
-                        <div className="truncate text-[11px] text-muted">{admin?.email || 'admin@janmat360.in'}</div>
+                        <div className="truncate text-[11px] text-muted">{admin?.email || 'admin@matshakti.in'}</div>
                         <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.2 text-[10px] font-bold text-emerald-700 border border-emerald-200">
                           {admin?.role || 'Super Administrator'}
                         </span>

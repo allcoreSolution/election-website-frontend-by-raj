@@ -27,11 +27,11 @@ const FAQS = [
     a: 'Confidentiality is our cardinal rule. All communications, voter survey findings, demographic research, and war room telemetry are protected by legally binding bilateral Non-Disclosure Agreements (NDAs). We never disclose client identities or campaign strategies.'
   },
   {
-    q: 'Does Janmat360 work with rival candidates in the same election?',
+    q: 'Does MatShakti work with rival candidates in the same election?',
     a: 'Strictly No. We maintain a non-negotiable exclusivity policy per constituency. Once engaged with a party or candidate for a specific assembly seat or parliamentary constituency, we never advise opposing candidates in that same race.'
   },
   {
-    q: 'How fast can a Janmat360 war room be operational on the ground?',
+    q: 'How fast can a MatShakti war room be operational on the ground?',
     a: 'Our rapid-response psephology units deploy within 48 to 72 hours of signing. Baseline field surveys commence immediately, and a full-fledged district war room is typically operational within 7 to 10 days.'
   },
   {
@@ -70,15 +70,15 @@ export default function Contact() {
   };
 
   const contactPhone = site.phone || '+91 98765 43210';
-  const contactEmail = site.email || 'info@janmat360.in';
+  const contactEmail = site.email || 'info@matshakti.in';
   const contactAddress = site.address || 'Barakhamba Road, Connaught Place, New Delhi - 110001';
 
   return (
     <>
       <Seo 
         page="contact" 
-        title="Contact War Room Command Center | Janmat360"
-        description="Connect directly with Janmat360 political campaign strategists, psephologists, and media architects. Strict confidentiality guaranteed under bilateral NDAs."
+        title="Contact War Room Command Center | MatShakti"
+        description="Connect directly with MatShakti political campaign strategists, psephologists, and media architects. Strict confidentiality guaranteed under bilateral NDAs."
       />
 
       {/* Consistent Navy Page Hero */}

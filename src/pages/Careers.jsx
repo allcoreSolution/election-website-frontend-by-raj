@@ -101,7 +101,7 @@ function ApplyModal({ job, onClose }) {
             />
           </Field>
 
-          <Field label="Why Janmat360? Brief Cover Note">
+          <Field label="Why MatShakti? Brief Cover Note">
             <textarea 
               rows={3} 
               placeholder="Tell us about your experience in election campaigns, policy research, or grassroots organizing..." 
@@ -215,14 +215,14 @@ export default function Careers() {
     <>
       <Seo 
         page="careers" 
-        title="Careers & War Room Openings | Janmat360"
+        title="Careers & War Room Openings | MatShakti"
         description="Join India's premier political consulting firm. Explore open roles in election campaign management, psephology, field research, and digital narrative creation."
       />
 
       {/* Consistent Navy Page Hero */}
       <PageHero 
         badge="JOIN THE WAR ROOM"
-        title="Careers & Campaign Openings at Janmat360" 
+        title="Careers & Campaign Openings at MatShakti" 
         text="Be at the frontline of Indian democracy. We are hiring data scientists, campaign managers, field researchers, and creative strategists to run winning election campaigns." 
         crumbs={[['Careers']]} 
       />
@@ -235,18 +235,18 @@ export default function Careers() {
         { value: 'Top-Tier', label: 'Compensation & Perks' },
       ]} />
 
-      {/* Culture & Why Janmat360 (Clean White Section) */}
+      {/* Culture & Why MatShakti (Clean White Section) */}
       <Section className="bg-white">
         <div className="container-x">
           <div className="max-w-3xl mx-auto text-center mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-orange">
-              THE JANMAT360 CULTURE
+              THE MATSHAKTI CULTURE
             </span>
             <h2 className="mt-2 text-2xl md:text-3xl font-extrabold font-heading text-navy">
               Where Political Instincts Meet Data Science
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              In an election, there are no second chances. At Janmat360, every strategist is empowered to test hypotheses on the ground, build voter sentiment algorithms, and deliver high-impact results for our political partners.
+              In an election, there are no second chances. At MatShakti, every strategist is empowered to test hypotheses on the ground, build voter sentiment algorithms, and deliver high-impact results for our political partners.
             </p>
           </div>
 
@@ -422,7 +422,7 @@ export default function Careers() {
           <div className="mt-14 rounded-2xl bg-navy p-8 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-orange/20 px-3 py-1 text-xs font-bold text-orange">
-                <ShieldCheck size={14} /> JANMAT360 TALENT ROSTER
+                <ShieldCheck size={14} /> MATSHAKTI TALENT ROSTER
               </span>
               <h3 className="mt-3 text-2xl font-bold font-heading text-white sm:text-3xl">
                 Don't see your specific expertise listed?
@@ -434,10 +434,10 @@ export default function Careers() {
 
             <div className="shrink-0 w-full md:w-auto">
               <a 
-                href="mailto:careers@janmat360.in?subject=Spontaneous%20Application%20-%20Janmat360%20War%20Room"
+                href="mailto:careers@matshakti.in?subject=Spontaneous%20Application%20-%20MatShakti%20War%20Room"
                 className="btn btn-primary w-full sm:w-auto text-center"
               >
-                Email CV: careers@janmat360.in
+                Email CV: careers@matshakti.in
               </a>
             </div>
           </div>

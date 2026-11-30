@@ -22,7 +22,7 @@ const SEO_SECTIONS = [
     icon: Globe,
     description: 'Default fallback title, description, and social share thumbnail (OG image)',
     fields: [
-      { name: 'defaultTitle', label: 'Default Meta Title', placeholder: 'Janmat360 | India’s Premier Political Consulting & War Room Desk' },
+      { name: 'defaultTitle', label: 'Default Meta Title', placeholder: 'MatShakti | India’s Premier Political Consulting & War Room Desk' },
       { name: 'defaultDescription', label: 'Default Meta Description', type: 'textarea', placeholder: 'Election strategy, booth mobilization, caste demographic analysis, and 360-degree political campaign intelligence.' },
       { name: 'ogImage', label: 'Default Social Share Image (1200x630px)', type: 'image' }
     ]
@@ -73,8 +73,8 @@ function SeoManager({ initial }) {
 
   // Determine current simulated snippet values
   const currentTitle = previewPage === 'default' 
-    ? (watchedValues.defaultTitle || 'Janmat360 | India’s Premier Political Consulting & War Room Desk')
-    : (watchedValues[`${previewPage}_title`] || watchedValues.defaultTitle || `Janmat360 - ${previewPage.toUpperCase()} Portal`);
+    ? (watchedValues.defaultTitle || 'MatShakti | India’s Premier Political Consulting & War Room Desk')
+    : (watchedValues[`${previewPage}_title`] || watchedValues.defaultTitle || `MatShakti - ${previewPage.toUpperCase()} Portal`);
 
   const currentDesc = previewPage === 'default'
     ? (watchedValues.defaultDescription || 'Election strategy, booth mobilization, caste demographic analysis, and 360-degree political campaign intelligence across India.')
@@ -130,7 +130,7 @@ function SeoManager({ initial }) {
               J
             </div>
             <div className="text-[12px] text-[#202124] leading-none font-medium truncate">
-              janmat360.in <span className="text-slate-400 font-normal">› {currentSlug || 'home'}</span>
+              matshakti.in <span className="text-slate-400 font-normal">› {currentSlug || 'home'}</span>
             </div>
           </div>
           <h3 className="text-base sm:text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug line-clamp-1">
@@ -201,7 +201,7 @@ function SeoManager({ initial }) {
                 <input
                   type="text"
                   className="input"
-                  placeholder="Janmat360 | India’s Premier Political Consulting & War Room Desk"
+                  placeholder="MatShakti | India’s Premier Political Consulting & War Room Desk"
                   {...register('defaultTitle')}
                 />
               </div>
@@ -260,7 +260,7 @@ function SeoManager({ initial }) {
                     <input
                       type="text"
                       className="input text-xs"
-                      placeholder={`e.g. ${p.title} | Janmat360`}
+                      placeholder={`e.g. ${p.title} | MatShakti`}
                       {...register(`${p.key}_title`)}
                     />
                   </div>
@@ -308,7 +308,7 @@ function SeoManager({ initial }) {
                     <input
                       type="text"
                       className="input text-xs"
-                      placeholder={`e.g. ${p.title} | Janmat360`}
+                      placeholder={`e.g. ${p.title} | MatShakti`}
                       {...register(`${p.key}_title`)}
                     />
                   </div>
@@ -440,13 +440,13 @@ function SiteSettingsManager({ initial }) {
   const [activeTab, setActiveTab] = useState('brand');
   const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({
     defaultValues: {
-      name: 'JANMAT360°',
+      name: 'MatShakti',
       subname: 'ELECTION CAMPAIGN MANAGEMENT',
       logo: '',
       favicon: '',
       phone: '+91 98765 43210',
       whatsapp: '+91 98765 43210',
-      email: 'info@janmat360.in',
+      email: 'info@matshakti.in',
       altEmail: '',
       address: 'New Delhi, India',
       hours: '24/7 Strategic War Room Desk',
@@ -516,7 +516,7 @@ function SiteSettingsManager({ initial }) {
               </span>
               <span className="flex items-center gap-1.5 text-slate-200">
                 <Mail size={11} className="text-orange" />
-                <span>{watched.email || 'info@janmat360.in'}</span>
+                <span>{watched.email || 'info@matshakti.in'}</span>
               </span>
               <span className="hidden sm:flex items-center gap-1.5 text-slate-300">
                 <MapPin size={11} className="text-orange" />
@@ -544,7 +544,7 @@ function SiteSettingsManager({ initial }) {
               )}
               <div className="leading-tight">
                 <div className="font-heading text-lg font-extrabold text-navy">
-                  {watched.name || 'JANMAT360°'}
+                  {watched.name || 'MatShakti'}
                 </div>
                 <div className="text-[8px] font-semibold tracking-wider text-muted uppercase">
                   {watched.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
@@ -618,7 +618,7 @@ function SiteSettingsManager({ initial }) {
               <input
                 type="text"
                 className="input font-semibold"
-                placeholder="JANMAT360°"
+                placeholder="MatShakti"
                 {...register('name')}
               />
               <p className="mt-1 text-[11px] text-muted">Displayed in header, footer, page titles, and legal references</p>
@@ -747,7 +747,7 @@ function SiteSettingsManager({ initial }) {
               <input
                 type="email"
                 className="input font-semibold"
-                placeholder="info@janmat360.in"
+                placeholder="info@matshakti.in"
                 {...register('email')}
               />
               <p className="mt-1 text-[11px] text-muted">Primary intake address for candidate briefs and war room dispatch</p>
@@ -761,7 +761,7 @@ function SiteSettingsManager({ initial }) {
               <input
                 type="email"
                 className="input"
-                placeholder="warroom@janmat360.in"
+                placeholder="warroom@matshakti.in"
                 {...register('altEmail')}
               />
               <p className="mt-1 text-[11px] text-muted">Backup address for high-priority confidential queries</p>
@@ -836,11 +836,11 @@ function SiteSettingsManager({ initial }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             {[
-              { key: 'facebook', label: 'Facebook Page URL', color: 'text-blue-600', placeholder: 'https://facebook.com/janmat360' },
-              { key: 'instagram', label: 'Instagram Handle URL', color: 'text-pink-600', placeholder: 'https://instagram.com/janmat360' },
-              { key: 'youtube', label: 'YouTube Official Channel', color: 'text-red-600', placeholder: 'https://youtube.com/@janmat360' },
-              { key: 'x', label: 'X (Twitter) War Room Handle', color: 'text-slate-900', placeholder: 'https://x.com/janmat360' },
-              { key: 'linkedin', label: 'LinkedIn Enterprise Page', color: 'text-sky-700', placeholder: 'https://linkedin.com/company/janmat360' },
+              { key: 'facebook', label: 'Facebook Page URL', color: 'text-blue-600', placeholder: 'https://facebook.com/matshakti' },
+              { key: 'instagram', label: 'Instagram Handle URL', color: 'text-pink-600', placeholder: 'https://instagram.com/matshakti' },
+              { key: 'youtube', label: 'YouTube Official Channel', color: 'text-red-600', placeholder: 'https://youtube.com/@matshakti' },
+              { key: 'x', label: 'X (Twitter) War Room Handle', color: 'text-slate-900', placeholder: 'https://x.com/matshakti' },
+              { key: 'linkedin', label: 'LinkedIn Enterprise Page', color: 'text-sky-700', placeholder: 'https://linkedin.com/company/matshakti' },
             ].map((s) => {
               const url = watched[s.key];
               return (

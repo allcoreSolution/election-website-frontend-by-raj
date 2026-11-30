@@ -114,7 +114,8 @@ export const PageStatsStrip = ({ stats = [] }) => {
 
 export function Seo({ page, title, description, image }) {
   const { seo, site } = useSettings();
-  const defaultBrandTitle = site?.name ? `${site.name} | Election Campaign Management` : 'Janmat360 | Election Campaign Management';
+  const brandName = site?.name || 'MatShakti';
+  const defaultBrandTitle = `${brandName} | Election Campaign Management`;
   const t = title || seo[`${page}_title`] || seo.defaultTitle || defaultBrandTitle;
   const d = description || seo[`${page}_desc`] || seo.defaultDescription || '';
   const img = image || seo.ogImage || '';
@@ -130,14 +131,15 @@ export function Seo({ page, title, description, image }) {
     set('name', 'description', d); set('property', 'og:title', t); set('property', 'og:description', d);
     set('property', 'og:image', img); set('property', 'og:url', window.location.href);
 
-    if (site?.favicon) {
-      let link = document.querySelector("link[rel~='icon']");
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
-      link.href = assetUrl(site.favicon);
+    const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=2';
+    const favLinks = document.querySelectorAll("link[rel*='icon']");
+    if (favLinks.length > 0) {
+      favLinks.forEach((l) => { l.href = favUrl; });
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.href = favUrl;
+      document.head.appendChild(link);
     }
   }, [t, d, img, site?.favicon]);
   return null;

@@ -38,8 +38,8 @@ export default function Team() {
     <>
       <Seo 
         page="team" 
-        title="Our Team & Political Strategists | Janmat360" 
-        description="Meet the psephologists, data architects, campaign managers, and ground cadre directors who lead Janmat360's election war rooms across India."
+        title="Our Team & Political Strategists | MatShakti" 
+        description="Meet the psephologists, data architects, campaign managers, and ground cadre directors who lead MatShakti's election war rooms across India."
       />
 
       {/* Modern Page Hero */}
@@ -169,7 +169,7 @@ export default function Team() {
                             <span className="flex items-center gap-1 text-emerald-600">
                               <CheckCircle2 size={13} /> Active In-Seat
                             </span>
-                            <span className="text-slate-400">Janmat360</span>
+                            <span className="text-slate-400">MatShakti</span>
                           </div>
                         </div>
 
@@ -196,7 +196,7 @@ export default function Team() {
             </span>
             <h3 className="text-lg font-bold text-navy">No Intermediaries or Silos</h3>
             <p className="mt-2 text-xs text-muted leading-relaxed">
-              In traditional politics, the speechwriter doesn't talk to the surveyor, and ground workers have no idea what the digital team is posting. At Janmat360, all 5 verticals report directly to one central command table every single evening.
+              In traditional politics, the speechwriter doesn't talk to the surveyor, and ground workers have no idea what the digital team is posting. At MatShakti, all 5 verticals report directly to one central command table every single evening.
             </p>
           </div>
 

@@ -649,7 +649,7 @@ function CampaignVelocityChart() {
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement('a');
             link.setAttribute('href', encodedUri);
-            link.setAttribute('download', `janmat360_telemetry_${activeMode}_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.setAttribute('download', `matshakti_telemetry_${activeMode}_${new Date().toISOString().slice(0, 10)}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -733,13 +733,13 @@ export default function Dashboard() {
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.2] !text-white">
                 Welcome,{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
-                  {admin?.name || 'Janmat360 Admin'}
+                  {admin?.name || 'MatShakti Admin'}
                 </span>
               </h1>
 
               {/* Expanded Crisp Description */}
               <p className="max-w-2xl text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Janmat360 central operational console. Monitor campaign verticals, manage battleground case studies, inspect incoming candidate consultations, and review field inquiries in real time.
+                MatShakti central operational console. Monitor campaign verticals, manage battleground case studies, inspect incoming candidate consultations, and review field inquiries in real time.
               </p>
             </div>
 

@@ -11,7 +11,7 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('Janmat360 ErrorBoundary captured an error:', error, errorInfo);
+    console.error('MatShakti ErrorBoundary captured an error:', error, errorInfo);
     this.setState({ errorInfo });
   }
 

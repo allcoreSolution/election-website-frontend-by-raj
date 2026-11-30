@@ -233,7 +233,7 @@ function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 py-4">
         <div className="container-x flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center sm:text-left">
-          <div>© {new Date().getFullYear()} Janmat360. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} MatShakti. All rights reserved.</div>
           <div className="text-[11px] text-slate-400">ECI Regulatory Compliant • Strict NDA Secrecy Protocol</div>
         </div>
       </div>

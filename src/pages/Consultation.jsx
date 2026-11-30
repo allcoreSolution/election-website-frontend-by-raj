@@ -22,7 +22,7 @@ export default function Consultation() {
   };
   return (
     <>
-      <Seo page="consultation" title="Book a Consultation | Janmat360" description="Book a consultation with the Janmat360 election campaign team." />
+      <Seo page="consultation" title="Book a Consultation | MatShakti" description="Book a consultation with the MatShakti election campaign team." />
       <PageHero 
         badge="STRATEGY DESK APPOINTMENT"
         title="Book a Confidential Consultation" 

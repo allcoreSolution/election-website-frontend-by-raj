@@ -71,13 +71,13 @@ export default function About() {
 
   return (
     <>
-      <Seo page="about" title="About Janmat360 | Campaign Management & Psephology Advisory" />
+      <Seo page="about" title="About MatShakti | Campaign Management & Psephology Advisory" />
 
       {/* Page Hero */}
       <PageHero 
-        badge="ABOUT JANMAT360"
+        badge="ABOUT MATSHAKTI"
         title="Engineering Electoral Victory with Precision Science" 
-        text={about.intro || "Janmat360 is a full-service election campaign management firm. We combine deep sociological research, demographic analysis, and relentless ground mobilization into one unified political engine."} 
+        text={about.intro || "MatShakti is a full-service election campaign management firm. We combine deep sociological research, demographic analysis, and relentless ground mobilization into one unified political engine."} 
         crumbs={[['About Us']]} 
       />
 
@@ -102,7 +102,7 @@ export default function About() {
                 Moving Indian Politics from Guesswork to Algorithmic Precision
               </h2>
               <p className="mt-4 text-muted text-base leading-relaxed">
-                For decades, election campaigns in India were driven by anecdotal feedback, inflated claims by middlemen, and chaotic last-minute spending. Janmat360 was founded to replace this uncertainty with disciplined, data-driven political science.
+                For decades, election campaigns in India were driven by anecdotal feedback, inflated claims by middlemen, and chaotic last-minute spending. MatShakti was founded to replace this uncertainty with disciplined, data-driven political science.
               </p>
               <p className="mt-3 text-muted text-base leading-relaxed">
                 We believe that every election is won or lost at the micro-booth level. By combining scientific demographic mapping, ethnographic sentiment tracking, and high-energy cadre management, we give candidates the power to control their narrative and win decisive mandates.
@@ -134,7 +134,7 @@ export default function About() {
                 
                 <h3 className="text-xl font-bold !text-white flex items-center gap-2">
                   <Award className="text-orange" size={22} />
-                  <span>The Janmat360 Standard</span>
+                  <span>The MatShakti Standard</span>
                 </h3>
                 <p className="mt-2 text-xs text-slate-300">
                   Four uncompromising rules that govern every war room we operate:

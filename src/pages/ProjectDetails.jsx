@@ -71,7 +71,7 @@ export default function ProjectDetails() {
   return (
     <>
       <Seo 
-        title={`${p.title} | Janmat360 Case Study`} 
+        title={`${p.title} | MatShakti Case Study`} 
         description={p.summary} 
         image={coverImg} 
       />
@@ -233,7 +233,7 @@ export default function ProjectDetails() {
                   Replicate This Success
                 </h3>
                 <p className="mt-2 text-xs text-slate-300 leading-relaxed">
-                  Learn how Janmat360's war room methodology can be customized for your constituency's specific demographic dynamics and local challenges.
+                  Learn how MatShakti's war room methodology can be customized for your constituency's specific demographic dynamics and local challenges.
                 </p>
 
                 <div className="mt-5 space-y-2 border-y border-white/10 py-4 text-xs text-slate-300">
@@ -305,7 +305,7 @@ export default function ProjectDetails() {
 
       {/* Other Case Studies */}
       {otherProjects.length > 0 && (
-        <Section title="More Battleground Case Studies" sub="Explore additional campaigns managed by Janmat360 across diverse states." className="bg-white">
+        <Section title="More Battleground Case Studies" sub="Explore additional campaigns managed by MatShakti across diverse states." className="bg-white">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {otherProjects.map((item) => (
               <Reveal key={item._id || item.slug}>

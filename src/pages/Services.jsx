@@ -62,7 +62,7 @@ export default function Services() {
     <>
       <Seo 
         page="services" 
-        title="Election Campaign Services | Janmat360" 
+        title="Election Campaign Services | MatShakti" 
         description="Comprehensive election campaign management services: research, surveys, ground operations, booth management, and digital war rooms."
       />
 
