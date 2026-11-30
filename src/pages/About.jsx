@@ -16,7 +16,7 @@ import {
   Sparkles,
   PhoneCall
 } from 'lucide-react';
-import { PageHero, PageStatsStrip, Section, Seo, Reveal } from '../components/common/ui';
+import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../components/common/ui';
 import { useSettings } from '../context/SettingsContext';
 import { useLang } from '../utils/i18n';
 import useFetch from '../hooks/useFetch';
