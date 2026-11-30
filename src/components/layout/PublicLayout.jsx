@@ -5,6 +5,7 @@ import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, Linkedin, Twitter, M
 import { useSettings } from '../../context/SettingsContext';
 import { useLang } from '../../utils/i18n';
 import useFetch from '../../hooks/useFetch';
+import { assetUrl } from '../../services/api';
 
 const links = [['/', 'home'], ['/about', 'about'], ['/services', 'services'], ['/our-work', 'work'], ['/team', 'team'], ['/careers', 'careers'], ['/contact', 'contact']];
 const socials = [['facebook', Facebook], ['instagram', Instagram], ['youtube', Youtube], ['x', Twitter], ['linkedin', Linkedin]];
@@ -16,9 +17,24 @@ function TopBar() {
     <div className="bg-[#071a35] text-[11px] sm:text-xs text-slate-200 border-b border-white/10">
       <div className="container-x flex flex-wrap items-center justify-between gap-2 py-1 sm:py-1.5">
         <div className="flex flex-wrap gap-x-5 gap-y-0.5">
-          <a href={`tel:${site.phone}`} className="flex items-center gap-1.5 hover:text-orange transition"><Phone size={12} className="text-orange" />{site.phone}</a>
-          <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 sm:flex hover:text-orange transition"><Mail size={12} className="text-orange" />{site.email}</a>
-          <span className="hidden items-center gap-1.5 md:flex"><MapPin size={12} className="text-orange" />{site.address}</span>
+          {site.phone && (
+            <a href={`tel:${site.phone}`} className="flex items-center gap-1.5 hover:text-orange transition">
+              <Phone size={12} className="text-orange" />
+              <span>{site.phone}</span>
+            </a>
+          )}
+          {site.email && (
+            <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 sm:flex hover:text-orange transition">
+              <Mail size={12} className="text-orange" />
+              <span>{site.email}</span>
+            </a>
+          )}
+          {site.address && (
+            <span className="hidden items-center gap-1.5 md:flex">
+              <MapPin size={12} className="text-orange" />
+              <span>{site.address}</span>
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2.5">
           {socials.filter(([k]) => site[k]).map(([k, I]) => (
@@ -35,6 +51,7 @@ function TopBar() {
 }
 
 function Navbar() {
+  const { site } = useSettings();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [dd, setDd] = useState(false);
@@ -42,12 +59,37 @@ function Navbar() {
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); setDd(false); }, [pathname]);
   const cls = ({ isActive }) => `border-b-2 py-4 text-[13.5px] sm:text-[14px] font-medium transition ${isActive ? 'border-orange text-orange font-bold' : 'border-transparent hover:text-orange'}`;
+  
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-2xs">
       <div className="container-x flex h-[56px] sm:h-[60px] items-center justify-between">
-        <Link to="/" className="font-heading text-[21px] sm:text-[23px] font-extrabold leading-none tracking-tight text-navy" aria-label="Janmat360 home">
-          JANMAT<span className="text-orange">360°</span>
-          <small className="mt-0.5 block text-[8px] sm:text-[8.5px] font-semibold tracking-[0.2em] text-muted">ELECTION CAMPAIGN MANAGEMENT</small>
+        <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group" aria-label={`${site.name || 'Janmat360'} home`}>
+          {site.logo ? (
+            <img
+              src={assetUrl(site.logo)}
+              alt={site.name || 'Janmat360'}
+              className="h-8 sm:h-9 w-auto max-w-[120px] sm:max-w-[150px] object-contain transition-transform group-hover:scale-105"
+            />
+          ) : null}
+          <div className="font-heading leading-none">
+            <span className="text-[20px] sm:text-[23px] font-extrabold tracking-tight text-navy block">
+              {site.name ? (
+                site.name.includes('360') ? (
+                  <>
+                    {site.name.split('360')[0]}
+                    <span className="text-orange">360{site.name.split('360')[1] || '°'}</span>
+                  </>
+                ) : (
+                  site.name
+                )
+              ) : (
+                <>JANMAT<span className="text-orange">360°</span></>
+              )}
+            </span>
+            <small className="mt-0.5 block text-[8px] sm:text-[8.5px] font-semibold tracking-[0.2em] text-muted uppercase">
+              {site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
+            </small>
+          </div>
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           {links.map(([to, k]) =>
@@ -75,7 +117,18 @@ function Navbar() {
         {open && (
           <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}
             className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white p-6" role="dialog" aria-modal="true" aria-label="Menu">
-            <button className="mb-4 self-end rounded-lg border border-slate-300 p-2" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                {site.logo && (
+                  <img src={assetUrl(site.logo)} alt={site.name || 'Logo'} className="h-7 w-auto object-contain" />
+                )}
+                <div>
+                  <div className="font-heading text-lg font-extrabold text-navy">{site.name || 'JANMAT360°'}</div>
+                  <div className="text-[8px] font-semibold tracking-wider text-muted uppercase">{site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}</div>
+                </div>
+              </div>
+              <button className="rounded-lg border border-slate-300 p-2" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+            </div>
             {links.map(([to, k]) => <NavLink key={k} to={to} end={to === '/'} className={({ isActive }) => `border-b border-slate-100 py-3 text-xl font-semibold ${isActive ? 'text-orange' : ''}`}>{t(k)}</NavLink>)}
             <Link to="/book-consultation" className="btn btn-primary mt-6"><CalendarCheck size={18} />{t('book')}</Link>
           </motion.div>
@@ -94,15 +147,57 @@ function Footer() {
       <div className="container-x grid gap-10 py-12 md:grid-cols-4">
         {/* Brand Column */}
         <div className="md:col-span-1 space-y-3">
-          <Link to="/" className="font-heading text-2xl font-extrabold text-white block">
-            JANMAT<span className="text-orange">360°</span>
-            <small className="block text-[9px] font-semibold tracking-[0.2em] text-slate-400 mt-0.5">
-              ELECTION CAMPAIGN MANAGEMENT
-            </small>
+          <Link to="/" className="flex items-center gap-2.5 group block">
+            {site.logo ? (
+              <img
+                src={assetUrl(site.logo)}
+                alt={site.name || 'Janmat360'}
+                className="h-8 sm:h-9 w-auto max-w-[120px] object-contain brightness-0 invert"
+              />
+            ) : null}
+            <div>
+              <span className="font-heading text-2xl font-extrabold text-white block">
+                {site.name ? (
+                  site.name.includes('360') ? (
+                    <>
+                      {site.name.split('360')[0]}
+                      <span className="text-orange">360{site.name.split('360')[1] || '°'}</span>
+                    </>
+                  ) : (
+                    site.name
+                  )
+                ) : (
+                  <>JANMAT<span className="text-orange">360°</span></>
+                )}
+              </span>
+              <small className="block text-[9px] font-semibold tracking-[0.2em] text-slate-400 mt-0.5 uppercase">
+                {site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
+              </small>
+            </div>
           </Link>
           <p className="text-xs text-slate-400 leading-relaxed">
             {site.tagline || 'End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.'}
           </p>
+          <div className="space-y-1.5 pt-1 text-xs text-slate-300">
+            {site.address && (
+              <div className="flex items-start gap-2">
+                <MapPin size={13} className="text-orange shrink-0 mt-0.5" />
+                <span className="text-slate-300">{site.address}</span>
+              </div>
+            )}
+            {site.phone && (
+              <div className="flex items-center gap-2">
+                <Phone size={13} className="text-orange shrink-0" />
+                <a href={`tel:${site.phone}`} className="hover:text-orange transition-colors">{site.phone}</a>
+              </div>
+            )}
+            {site.email && (
+              <div className="flex items-center gap-2">
+                <Mail size={13} className="text-orange shrink-0" />
+                <a href={`mailto:${site.email}`} className="hover:text-orange transition-colors">{site.email}</a>
+              </div>
+            )}
+          </div>
           <div className="flex items-center gap-2 pt-2">
             {socials.filter(([k]) => site[k]).map(([k, I]) => (
               <a 

@@ -1,15 +1,18 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { 
   Save, ShieldCheck, Globe, PenSquare, Sparkles, ExternalLink, 
   Search, SlidersHorizontal, Phone, Mail, MapPin, Share2, 
   CheckCircle2, AlertCircle, Eye, Info, Layers, Users, 
-  Briefcase, CalendarCheck, MessageSquareQuote, Check
+  Briefcase, CalendarCheck, MessageSquareQuote, Check,
+  Upload, Image as ImageIcon, Trash2, MessageCircle, Clock,
+  Building2, Compass, Radio
 } from 'lucide-react';
 import { SETTINGS } from '../config';
 import FieldInput from '../components/FieldInput';
-import api, { errMsg } from '../../services/api';
+import api, { errMsg, assetUrl } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { useSettings } from '../../context/SettingsContext';
 
 // Helper for SEO page configuration
 const SEO_SECTIONS = [
@@ -345,17 +348,127 @@ function SeoManager({ initial }) {
   );
 }
 
+// --- Logo & Media Uploader Component ---
+function LogoUploader({ value, onChange, label, hint, dimensions }) {
+  const toast = useToast();
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    setUploading(true);
+    try {
+      const r = await api.post('/media/upload', fd);
+      onChange(r.data.url);
+      toast.success(`${label} uploaded successfully`);
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <label className="text-xs font-bold text-navy flex items-center gap-1.5">
+          <ImageIcon size={14} className="text-orange" />
+          <span>{label}</span>
+        </label>
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="text-[11px] text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <Trash2 size={12} />
+            <span>Remove</span>
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+        {/* Visual Preview Box */}
+        <div className="h-16 w-32 rounded-xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center p-2 overflow-hidden shrink-0 shadow-2xs">
+          {value ? (
+            <img src={assetUrl(value)} alt="Preview" className="h-full w-full object-contain" />
+          ) : (
+            <div className="text-[10px] text-slate-400 text-center font-semibold">No Image Set</div>
+          )}
+        </div>
+
+        <div className="flex-1 w-full space-y-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={value || ''}
+              onChange={(e) => onChange(e.target.value)}
+              placeholder="Paste Image URL or upload from your device"
+              className="input text-xs flex-1"
+            />
+            <label className="btn btn-ghost !py-2 !px-3 shrink-0 cursor-pointer text-xs font-semibold inline-flex items-center gap-1.5">
+              <Upload size={14} className="text-orange" />
+              <span>{uploading ? 'Uploading…' : 'Upload'}</span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon"
+                className="hidden"
+                disabled={uploading}
+                onChange={handleUpload}
+              />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center justify-between text-[11px] text-muted">
+            <span>{hint || 'Supports PNG, SVG, JPG, or WEBP.'}</span>
+            {dimensions && <span className="font-medium text-slate-500">Rec: {dimensions}</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // --- Specialized Website Settings View ---
 function SiteSettingsManager({ initial }) {
   const toast = useToast();
-  const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({ defaultValues: initial || {} });
+  const { updateSettingGroup, reloadSettings } = useSettings();
+  const [activeTab, setActiveTab] = useState('brand');
+  const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({
+    defaultValues: {
+      name: 'JANMAT360°',
+      subname: 'ELECTION CAMPAIGN MANAGEMENT',
+      logo: '',
+      favicon: '',
+      phone: '+91 98765 43210',
+      whatsapp: '+91 98765 43210',
+      email: 'info@janmat360.in',
+      altEmail: '',
+      address: 'New Delhi, India',
+      hours: '24/7 Strategic War Room Desk',
+      tagline: 'End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.',
+      mapsUrl: '',
+      facebook: '',
+      instagram: '',
+      youtube: '',
+      x: '',
+      linkedin: '',
+      ...(initial || {}),
+    }
+  });
 
   const watched = watch();
 
   const save = async (value) => {
     try {
       await api.put('/settings/site', { value });
-      toast.success('Website operational coordinates saved successfully');
+      if (updateSettingGroup) updateSettingGroup('site', value);
+      if (reloadSettings) reloadSettings();
+      toast.success('Website logo, name, phone, email & location coordinates updated successfully!');
     } catch (e) {
       toast.error(errMsg(e));
     }
@@ -363,94 +476,365 @@ function SiteSettingsManager({ initial }) {
 
   return (
     <form onSubmit={handleSubmit(save)} className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
-        
-        {/* Card 1: Official War Room Coordinates */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-4">
+      
+      {/* Live Website Header Simulator (Interactive Preview) */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-orange/10 text-orange flex items-center justify-center font-bold text-xs">
+              <Eye size={16} />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-navy flex items-center gap-2">
+                <span>Website Live Header & Identity Preview</span>
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                  Live Sync
+                </span>
+              </h2>
+              <p className="text-[11px] text-muted">Preview how your brand identity, logo, phone, and location look on the public website</p>
+            </div>
+          </div>
+          <a
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-bold text-orange hover:underline"
+          >
+            <span>Visit Live Website</span>
+            <ExternalLink size={12} />
+          </a>
+        </div>
+
+        {/* Realistic Mock Navigation Bar */}
+        <div className="overflow-hidden rounded-xl border border-slate-300/80 shadow-md">
+          {/* Simulated TopBar */}
+          <div className="bg-[#071a35] px-4 py-1.5 text-[11px] text-slate-200 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+            <div className="flex items-center gap-4 flex-wrap">
+              <span className="flex items-center gap-1.5 text-slate-200">
+                <Phone size={11} className="text-orange" />
+                <span>{watched.phone || '+91 98765 43210'}</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-slate-200">
+                <Mail size={11} className="text-orange" />
+                <span>{watched.email || 'info@janmat360.in'}</span>
+              </span>
+              <span className="hidden sm:flex items-center gap-1.5 text-slate-300">
+                <MapPin size={11} className="text-orange" />
+                <span>{watched.address || 'New Delhi, India'}</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-slate-400">
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-slate-200 font-semibold">{watched.hours || '24/7 War Room Desk'}</span>
+            </div>
+          </div>
+
+          {/* Simulated Main Navbar */}
+          <div className="bg-white px-4 py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              {watched.logo ? (
+                <img
+                  src={assetUrl(watched.logo)}
+                  alt="Site Logo"
+                  className="h-8 w-auto max-w-[120px] object-contain"
+                />
+              ) : (
+                <div className="h-8 w-8 rounded-lg bg-orange/10 border border-orange/30 text-orange flex items-center justify-center font-black text-xs">
+                  {watched.name ? watched.name.charAt(0) : 'J'}
+                </div>
+              )}
+              <div className="leading-tight">
+                <div className="font-heading text-lg font-extrabold text-navy">
+                  {watched.name || 'JANMAT360°'}
+                </div>
+                <div className="text-[8px] font-semibold tracking-wider text-muted uppercase">
+                  {watched.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden md:flex items-center gap-4 text-xs font-medium text-slate-600">
+              <span className="text-orange font-bold">Home</span>
+              <span>About Us</span>
+              <span>Services</span>
+              <span>Our Work</span>
+              <span>Contact</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-orange px-3 py-1.5 text-xs font-bold text-white shadow-xs">
+                Book Consultation
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Setting Category Switcher Tabs */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-xs">
+        {[
+          { id: 'brand', label: 'Brand & Logo Identity', icon: Sparkles },
+          { id: 'contact', label: 'Hotline, Email & Location', icon: Phone },
+          { id: 'social', label: 'Social & Broadcast Channels', icon: Share2 },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-orange text-white shadow-sm shadow-orange/30'
+                  : 'text-slate-600 hover:text-navy hover:bg-slate-100'
+              }`}
+            >
+              <Icon size={14} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Panels */}
+      {activeTab === 'brand' && (
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-6">
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
-                <Phone size={16} className="text-orange" />
-                <span>Headquarters & Operational Hotline</span>
-              </h2>
-              <p className="text-[11px] text-muted">Public contact details displayed across site footer and headers</p>
+              <h3 className="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
+                <Sparkles size={16} className="text-orange" />
+                <span>Brand Identity, Website Name & Logos</span>
+              </h3>
+              <p className="text-[11px] text-muted">Change your company branding, upload custom logos, and customize header titles</p>
             </div>
             <span className="rounded-lg bg-orange/10 px-2.5 py-0.5 text-[10px] font-bold text-orange uppercase tracking-wider">
-              Hotline
+              Branding
             </span>
           </div>
 
-          <div className="space-y-3.5">
+          <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="label flex items-center gap-1.5">
-                <Phone size={13} className="text-slate-400" />
-                <span>War Room Hotline Number</span>
-              </label>
+              <label className="label">Website / Company Name</label>
               <input
                 type="text"
-                className="input"
-                placeholder="+91 98765 43210 / 011-2345678"
+                className="input font-semibold"
+                placeholder="JANMAT360°"
+                {...register('name')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Displayed in header, footer, page titles, and legal references</p>
+            </div>
+
+            <div>
+              <label className="label">Subtitle / Organization Department</label>
+              <input
+                type="text"
+                className="input font-semibold"
+                placeholder="ELECTION CAMPAIGN MANAGEMENT"
+                {...register('subname')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Small uppercase badge under the main brand title</p>
+            </div>
+
+            <div className="md:col-span-2">
+              <LogoUploader
+                value={watched.logo}
+                onChange={(url) => setValue('logo', url, { shouldDirty: true })}
+                label="Primary Website Header & Brand Logo"
+                hint="Upload your transparent logo PNG or SVG to replace default text brand mark."
+                dimensions="Recommended height: 40px - 80px (transparent background)"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <LogoUploader
+                value={watched.favicon}
+                onChange={(url) => setValue('favicon', url, { shouldDirty: true })}
+                label="Browser Favicon / Tab Icon"
+                hint="Displayed in browser tabs and bookmarks."
+                dimensions="Recommended: 32x32px or 64x64px (.ico, .png, or .svg)"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="label">Brand Mission & Tagline</label>
+              <textarea
+                rows={2}
+                className="input text-xs"
+                placeholder="End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management."
+                {...register('tagline')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Displayed in the footer brand column and public campaign introduction</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'contact' && (
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-6">
+          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
+                <Phone size={16} className="text-orange" />
+                <span>Headquarters Coordinates, Hotline & Inquiries</span>
+              </h3>
+              <p className="text-[11px] text-muted">Configure official contact numbers, strategic dispatch email, and office location</p>
+            </div>
+            <span className="rounded-lg bg-orange/10 px-2.5 py-0.5 text-[10px] font-bold text-orange uppercase tracking-wider">
+              Coordinates
+            </span>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="label !mb-0 font-bold flex items-center gap-1.5">
+                  <Phone size={13} className="text-orange" />
+                  <span>Primary War Room Hotline</span>
+                </label>
+                {watched.phone && (
+                  <a href={`tel:${watched.phone}`} className="text-[11px] text-orange hover:underline">
+                    Test Call
+                  </a>
+                )}
+              </div>
+              <input
+                type="text"
+                className="input font-semibold"
+                placeholder="+91 98765 43210"
                 {...register('phone')}
               />
+              <p className="mt-1 text-[11px] text-muted">Displayed in top bar, footer, and call action triggers</p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="label !mb-0 font-bold flex items-center gap-1.5">
+                  <MessageCircle size={13} className="text-emerald-500" />
+                  <span>WhatsApp Business / War Room Number</span>
+                </label>
+                {watched.whatsapp && (
+                  <a
+                    href={`https://wa.me/${watched.whatsapp.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] text-emerald-600 hover:underline"
+                  >
+                    Test WhatsApp
+                  </a>
+                )}
+              </div>
+              <input
+                type="text"
+                className="input font-semibold"
+                placeholder="+91 98765 43210"
+                {...register('whatsapp')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Used for 1-click WhatsApp candidate consultation chats</p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="label !mb-0 font-bold flex items-center gap-1.5">
+                  <Mail size={13} className="text-orange" />
+                  <span>Official Gmail / Strategic Email</span>
+                </label>
+                {watched.email && (
+                  <a href={`mailto:${watched.email}`} className="text-[11px] text-orange hover:underline">
+                    Test Mail
+                  </a>
+                )}
+              </div>
+              <input
+                type="email"
+                className="input font-semibold"
+                placeholder="info@janmat360.in"
+                {...register('email')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Primary intake address for candidate briefs and war room dispatch</p>
             </div>
 
             <div>
               <label className="label flex items-center gap-1.5">
                 <Mail size={13} className="text-slate-400" />
-                <span>Strategic Dispatch Email</span>
+                <span>Secondary / Escalation Email (Optional)</span>
               </label>
               <input
                 type="email"
                 className="input"
                 placeholder="warroom@janmat360.in"
-                {...register('email')}
+                {...register('altEmail')}
               />
+              <p className="mt-1 text-[11px] text-muted">Backup address for high-priority confidential queries</p>
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="label flex items-center gap-1.5">
+                <MapPin size={13} className="text-orange" />
+                <span>Physical Headquarters / Office Location</span>
+              </label>
+              <input
+                type="text"
+                className="input font-semibold"
+                placeholder="Barakhamba Road, Connaught Place, New Delhi - 110001"
+                {...register('address')}
+              />
+              <p className="mt-1 text-[11px] text-muted">Full office address shown on Contact page and Website Footer</p>
             </div>
 
             <div>
               <label className="label flex items-center gap-1.5">
-                <MapPin size={13} className="text-slate-400" />
-                <span>Physical Headquarters / War Room Location</span>
+                <Clock size={13} className="text-slate-400" />
+                <span>Operational Hours / War Room Desk Status</span>
               </label>
               <input
                 type="text"
                 className="input"
-                placeholder="4th Floor, Janmat Tower, Ring Road, New Delhi 110001"
-                {...register('address')}
+                placeholder="24/7 Strategic War Room Desk"
+                {...register('hours')}
               />
+              <p className="mt-1 text-[11px] text-muted">Displayed on top bar and contact status indicators</p>
             </div>
 
             <div>
-              <label className="label flex items-center gap-1.5">
-                <Sparkles size={13} className="text-slate-400" />
-                <span>Brand Mission Tagline</span>
-              </label>
-              <textarea
-                rows={2}
-                className="input"
-                placeholder="360° Political Intelligence, Micro-Booth Strategy & Electoral Victory Engineering."
-                {...register('tagline')}
+              <div className="flex items-center justify-between mb-1">
+                <label className="label !mb-0 flex items-center gap-1.5">
+                  <Compass size={13} className="text-slate-400" />
+                  <span>Google Maps Directions Link (Optional)</span>
+                </label>
+                {watched.mapsUrl && (
+                  <a href={watched.mapsUrl} target="_blank" rel="noreferrer" className="text-[11px] text-orange hover:underline">
+                    Open Map
+                  </a>
+                )}
+              </div>
+              <input
+                type="url"
+                className="input text-xs"
+                placeholder="https://maps.google.com/?q=New+Delhi"
+                {...register('mapsUrl')}
               />
+              <p className="mt-1 text-[11px] text-muted">Link for candidates to navigate directly to headquarters</p>
             </div>
           </div>
         </div>
+      )}
 
-        {/* Card 2: Social Media & Broadcast Nodes */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-4">
+      {activeTab === 'social' && (
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-5">
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
                 <Share2 size={16} className="text-orange" />
-                <span>Strategic Social Broadcast Channels</span>
-              </h2>
-              <p className="text-[11px] text-muted">External social handles connected to candidate outreach and PR</p>
+                <span>Official Social Broadcast Channels & Networks</span>
+              </h3>
+              <p className="text-[11px] text-muted">Manage external communication handles linked to the website topbar and footer</p>
             </div>
             <span className="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 uppercase tracking-wider border border-emerald-200">
               Live Handles
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="grid gap-4 md:grid-cols-2">
             {[
               { key: 'facebook', label: 'Facebook Page URL', color: 'text-blue-600', placeholder: 'https://facebook.com/janmat360' },
               { key: 'instagram', label: 'Instagram Handle URL', color: 'text-pink-600', placeholder: 'https://instagram.com/janmat360' },
@@ -460,9 +844,9 @@ function SiteSettingsManager({ initial }) {
             ].map((s) => {
               const url = watched[s.key];
               return (
-                <div key={s.key}>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className={`label !mb-0 font-bold ${s.color}`}>
+                <div key={s.key} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className={`label !mb-0 font-bold text-xs ${s.color}`}>
                       {s.label}
                     </label>
                     {url && (
@@ -488,13 +872,13 @@ function SiteSettingsManager({ initial }) {
             })}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Save Action Row */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs text-muted">
-          <ShieldCheck size={14} className="text-emerald-500" />
-          <span>Footer links and candidate communication forms sync instantly upon saving</span>
+      {/* Global Save Action Bar */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4.5 shadow-xs flex flex-wrap items-center justify-between gap-3 sticky bottom-4 z-20">
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <ShieldCheck size={16} className="text-emerald-500 shrink-0" />
+          <span>Website header, footer, topbar & contact channels synchronize instantly upon saving</span>
         </div>
 
         <button
@@ -503,7 +887,7 @@ function SiteSettingsManager({ initial }) {
           className="inline-flex items-center gap-2 rounded-xl bg-orange px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-orange/30 hover:bg-orange/90 disabled:opacity-50 transition-all cursor-pointer"
         >
           <Save size={14} />
-          <span>{isSubmitting ? 'Saving Settings…' : 'Save Operational Settings'}</span>
+          <span>{isSubmitting ? 'Saving Settings…' : 'Save Website Settings'}</span>
         </button>
       </div>
     </form>

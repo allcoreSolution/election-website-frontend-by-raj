@@ -89,9 +89,24 @@ export const RESOURCES = {
 
 const PAGES = ['home', 'about', 'services', 'work', 'team', 'careers', 'contact', 'consultation'];
 export const SETTINGS = {
-  settings: { title: 'Website Settings', groups: [{ key: 'site', title: 'Contact & social links', fields: [
-    { name: 'phone', label: 'Phone' }, { name: 'email', label: 'Email' }, { name: 'address', label: 'Office location' }, { name: 'tagline', label: 'Tagline', type: 'textarea' },
-    { name: 'facebook', label: 'Facebook URL' }, { name: 'instagram', label: 'Instagram URL' }, { name: 'youtube', label: 'YouTube URL' }, { name: 'x', label: 'X (Twitter) URL' }, { name: 'linkedin', label: 'LinkedIn URL' },
+  settings: { title: 'Website Settings', groups: [{ key: 'site', title: 'Branding, Contact & Social Links', fields: [
+    { name: 'name', label: 'Website Name' },
+    { name: 'subname', label: 'Website Subtitle' },
+    { name: 'logo', label: 'Website Logo', type: 'image' },
+    { name: 'favicon', label: 'Favicon Icon', type: 'image' },
+    { name: 'phone', label: 'Hotline Phone' },
+    { name: 'whatsapp', label: 'WhatsApp Number' },
+    { name: 'email', label: 'Official Email' },
+    { name: 'altEmail', label: 'Secondary Email' },
+    { name: 'address', label: 'Headquarters Address' },
+    { name: 'hours', label: 'War Room Timing / Readiness' },
+    { name: 'mapsUrl', label: 'Google Maps Link' },
+    { name: 'tagline', label: 'Brand Tagline', type: 'textarea' },
+    { name: 'facebook', label: 'Facebook URL' },
+    { name: 'instagram', label: 'Instagram URL' },
+    { name: 'youtube', label: 'YouTube URL' },
+    { name: 'x', label: 'X (Twitter) URL' },
+    { name: 'linkedin', label: 'LinkedIn URL' },
   ] }] },
   content: { title: 'Website Content', groups: [
     { key: 'home', title: 'Home page', fields: [

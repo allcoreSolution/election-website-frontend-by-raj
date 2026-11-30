@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { assetUrl } from '../../services/api';
 
 export const Reveal = ({ children, delay = 0, className = '' }) => (
   <motion.div className={className} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
@@ -112,10 +113,12 @@ export const PageStatsStrip = ({ stats = [] }) => {
 };
 
 export function Seo({ page, title, description, image }) {
-  const { seo } = useSettings();
-  const t = title || seo[`${page}_title`] || seo.defaultTitle || 'Janmat360 | Election Campaign Management';
+  const { seo, site } = useSettings();
+  const defaultBrandTitle = site?.name ? `${site.name} | Election Campaign Management` : 'Janmat360 | Election Campaign Management';
+  const t = title || seo[`${page}_title`] || seo.defaultTitle || defaultBrandTitle;
   const d = description || seo[`${page}_desc`] || seo.defaultDescription || '';
   const img = image || seo.ogImage || '';
+
   useEffect(() => {
     document.title = t;
     const set = (attr, key, val) => {
@@ -126,6 +129,16 @@ export function Seo({ page, title, description, image }) {
     };
     set('name', 'description', d); set('property', 'og:title', t); set('property', 'og:description', d);
     set('property', 'og:image', img); set('property', 'og:url', window.location.href);
-  }, [t, d, img]);
+
+    if (site?.favicon) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = assetUrl(site.favicon);
+    }
+  }, [t, d, img, site?.favicon]);
   return null;
 }

@@ -8,6 +8,7 @@ import {
   Sparkles, Bell
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useSettings } from '../context/SettingsContext';
 import { assetUrl } from '../services/api';
 
 const nav = [
@@ -35,6 +36,7 @@ export function Protected() {
 
 function AdminLayout() {
   const { admin, logout } = useAuth();
+  const { site } = useSettings();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -85,12 +87,20 @@ function AdminLayout() {
           {/* Logo & Header */}
           <div className="mb-5 flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/5 p-3">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange to-amber-500 flex items-center justify-center font-black text-white text-xs shadow-md shadow-orange/30">
-                360°
-              </div>
+              {site.logo ? (
+                <img
+                  src={assetUrl(site.logo)}
+                  alt="Logo"
+                  className="h-8 w-auto max-w-[80px] object-contain brightness-0 invert"
+                />
+              ) : (
+                <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange to-amber-500 flex items-center justify-center font-black text-white text-xs shadow-md shadow-orange/30">
+                  {site.name ? site.name.charAt(0) : '360°'}
+                </div>
+              )}
               <div>
                 <div className="font-heading text-base font-extrabold tracking-tight leading-tight text-white">
-                  JANMAT<span className="text-orange">360°</span>
+                  {site.name ? site.name : <>JANMAT<span className="text-orange">360°</span></>}
                 </div>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
