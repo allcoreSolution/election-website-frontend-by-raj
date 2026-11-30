@@ -7,6 +7,22 @@
   body { @apply bg-light text-ink font-sans antialiased; }
   h1, h2, h3, h4 { @apply font-heading text-navy; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-orange; }
+
+  /* Devanagari (Hindi) Typography Protection to prevent clipping of matras and descenders */
+  html[lang="hi"] {
+    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  }
+  html[lang="hi"] h1,
+  html[lang="hi"] h2,
+  html[lang="hi"] h3,
+  html[lang="hi"] h4,
+  html[lang="hi"] .font-heading {
+    letter-spacing: 0 !important;
+  }
+  html[lang="hi"] .bg-clip-text {
+    padding-bottom: 0.25rem;
+    line-height: 1.35;
+  }
 }
 @layer components {
   .container-x { @apply mx-auto w-full max-w-7xl px-5; }

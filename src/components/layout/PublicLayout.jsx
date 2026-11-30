@@ -6,6 +6,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { useLang } from '../../utils/i18n';
 import useFetch from '../../hooks/useFetch';
 import { assetUrl } from '../../services/api';
+import { getServiceTitle } from '../../utils/serviceTranslations';
 
 const links = [['/', 'home'], ['/about', 'about'], ['/services', 'services'], ['/our-work', 'work'], ['/team', 'team'], ['/careers', 'careers'], ['/contact', 'contact']];
 const socials = [['facebook', Facebook], ['instagram', Instagram], ['youtube', Youtube], ['x', Twitter], ['linkedin', Linkedin]];
@@ -52,7 +53,7 @@ function TopBar() {
 
 function Navbar() {
   const { site } = useSettings();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const [dd, setDd] = useState(false);
   const { data } = useFetch('/services?limit=20');
@@ -80,7 +81,7 @@ function Navbar() {
                     <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
                       className="absolute left-1/2 top-full w-[520px] -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
                       <div className="grid grid-cols-2 gap-1">
-                        {data.items.map((s) => <Link key={s._id} to={`/services/${s.slug}`} className="rounded-lg px-3 py-2 text-sm hover:bg-light hover:text-orange">{s.title}</Link>)}
+                        {data.items.map((s) => <Link key={s._id} to={`/services/${s.slug}`} className="rounded-lg px-3 py-2 text-sm hover:bg-light hover:text-orange">{getServiceTitle(s, lang)}</Link>)}
                       </div>
                     </motion.div>
                   )}
@@ -115,7 +116,7 @@ function Navbar() {
 
 function Footer() {
   const { site } = useSettings();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { data } = useFetch('/services?limit=6');
   return (
     <footer className="border-t border-slate-800 bg-[#071a35] text-sm text-slate-300">
@@ -189,7 +190,7 @@ function Footer() {
             {data?.items?.map((s) => (
               <li key={s._id}>
                 <Link to={`/services/${s.slug}`} className="hover:text-orange transition-colors">
-                  {s.title}
+                  {getServiceTitle(s, lang)}
                 </Link>
               </li>
             ))}

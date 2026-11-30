@@ -16,20 +16,30 @@ import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Empty, Reveal } from 
 import ServiceCard from '../components/cards/ServiceCard';
 import useFetch from '../hooks/useFetch';
 import { useSettings } from '../context/SettingsContext';
+import { useLang } from '../utils/i18n';
 import { assetUrl } from '../services/api';
 import { Icon } from '../utils/icons';
 import { getServiceImage } from '../utils/serviceImages';
+import { 
+  getServiceTitle, 
+  getServiceShort, 
+  getServiceOverview, 
+  getServiceWhatWeDo, 
+  getServiceDeliverables 
+} from '../utils/serviceTranslations';
 
 const categories = [
-  { id: 'all', label: 'All Services (12)' },
-  { id: 'research', label: 'Research & Data', keywords: ['research', 'survey', 'analysis'] },
-  { id: 'strategy', label: 'Strategy & Narrative', keywords: ['strategy', 'communication', 'creative'] },
-  { id: 'ground', label: 'Ground Cadre & Booth', keywords: ['ground', 'event', 'rally', 'volunteer', 'booth', 'election-day'] },
-  { id: 'digital', label: 'Digital & Media', keywords: ['digital', 'media', 'social'] }
+  { id: 'all', label: 'All Services (12)', labelHi: 'सभी 12 सेवाएं' },
+  { id: 'research', label: 'Research & Data', labelHi: 'शोध एवं डेटा', keywords: ['research', 'survey', 'analysis'] },
+  { id: 'strategy', label: 'Strategy & Narrative', labelHi: 'रणनीति व विमर्श', keywords: ['strategy', 'communication', 'creative', 'compliance'] },
+  { id: 'ground', label: 'Ground Cadre & Booth', labelHi: 'ज़मीनी कैडर व बूथ', keywords: ['ground', 'event', 'rally', 'volunteer', 'booth', 'election-day'] },
+  { id: 'digital', label: 'Digital & Media', labelHi: 'डिजिटल व मीडिया', keywords: ['digital', 'media', 'social', 'production'] }
 ];
 
 export default function Services() {
   const { site } = useSettings();
+  const { lang } = useLang();
+  const isHi = lang === 'hi';
   const { data, loading, error } = useFetch('/services?limit=50');
   const [params] = useSearchParams();
   const [sel, setSel] = useState(0);
@@ -62,37 +72,37 @@ export default function Services() {
     <>
       <Seo 
         page="services" 
-        title="Election Campaign Services | MatShakti" 
-        description="Comprehensive election campaign management services: research, surveys, ground operations, booth management, and digital war rooms."
+        title={isHi ? "चुनावी अभियान सेवाएं | MatShakti 360° वॉर रूम" : "Election Campaign Services | MatShakti"} 
+        description={isHi ? "व्यापक चुनाव अभियान प्रबंधन सेवाएं: शोध, सर्वेक्षण, ज़मीनी कैडर, बूथ प्रबंधन और डिजिटल वॉर रूम।" : "Comprehensive election campaign management services: research, surveys, ground operations, booth management, and digital war rooms."}
       />
 
       {/* Modern Page Hero */}
       <PageHero 
-        badge="360° CAMPAIGN CAPABILITIES"
-        title="Full-Spectrum Election Warfare & Campaign Services" 
-        text="Twelve specialized campaign verticals engineered to convert micro-booth voter sentiment into decisive electoral mandates." 
-        crumbs={[['Services']]} 
+        badge={isHi ? "360° चुनावी अभियान क्षमताएं" : "360° CAMPAIGN CAPABILITIES"}
+        title={isHi ? "संपूर्ण चुनावी रणनीति व अभियान सेवाएं" : "Full-Spectrum Election Warfare & Campaign Services"} 
+        text={isHi ? "बूथ स्तर पर मतदाता रुझान को निर्णायक चुनावी जीत में बदलने के लिए तैयार 12 विशेष अभियान विभाग।" : "Twelve specialized campaign verticals engineered to convert micro-booth voter sentiment into decisive electoral mandates."} 
+        crumbs={[[isHi ? 'सेवाएं' : 'Services']]} 
       />
 
       {/* Quick Credentials Strip */}
       <PageStatsStrip stats={[
-        { value: '12 Verticals', label: 'End-to-End Capabilities' },
-        { value: '180+', label: 'Campaigns Steered' },
-        { value: '94.8%', label: 'Seat Accuracy' },
-        { value: '100%', label: 'Strict Confidentiality' },
+        { value: '12 Verticals', label: isHi ? 'विशेष विभाग' : 'End-to-End Capabilities' },
+        { value: '180+', label: isHi ? 'संचालित अभियान' : 'Campaigns Steered' },
+        { value: '94.8%', label: isHi ? 'सीट विजय सटीकता' : 'Seat Accuracy' },
+        { value: '100%', label: isHi ? 'सख्त गोपनीयता' : 'Strict Confidentiality' },
       ]} />
 
       {/* Services Section */}
       <Section className="bg-slate-50 !py-12">
         {error ? (
-          <Empty text="Could not load services. Please refresh the page." />
+          <Empty text={isHi ? "सेवाएं लोड नहीं हो सकीं। कृपया पेज पुनः लोड करें।" : "Could not load services. Please refresh the page."} />
         ) : loading ? (
           <div className="space-y-6">
             <Skeleton className="h-20" />
             <Skeleton className="h-96" />
           </div>
         ) : items.length === 0 ? (
-          <Empty text="No services currently listed." />
+          <Empty text={isHi ? "कोई सेवा उपलब्ध नहीं है।" : "No services currently listed."} />
         ) : (
           <>
             {/* Interactive Selector Pill Bar */}
@@ -100,29 +110,34 @@ export default function Services() {
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                   <SlidersHorizontal size={14} className="text-orange" />
-                  Select Vertical to Inspect Details
+                  {isHi ? "विवरण देखने के लिए सेवा चुनें" : "Select Vertical to Inspect Details"}
                 </span>
-                <span className="text-xs text-orange font-semibold">12 Core Capabilities</span>
+                <span className="text-xs text-orange font-semibold">
+                  {isHi ? "12 मुख्य क्षमताएं" : "12 Core Capabilities"}
+                </span>
               </div>
 
               {/* Service Carousel/Selector Chips */}
               <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none" role="tablist">
-                {items.map((x, i) => (
-                  <button
-                    key={x._id}
-                    onClick={() => setSel(i)}
-                    role="tab"
-                    aria-selected={i === sel}
-                    className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition shadow-sm ${
-                      i === sel
-                        ? 'border-orange bg-navy text-white ring-2 ring-orange/30'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-orange hover:bg-orange/5'
-                    }`}
-                  >
-                    <Icon name={x.icon} size={16} className={i === sel ? 'text-orange' : 'text-slate-400'} />
-                    <span className="whitespace-nowrap">{x.title}</span>
-                  </button>
-                ))}
+                {items.map((x, i) => {
+                  const itemTitle = getServiceTitle(x, lang);
+                  return (
+                    <button
+                      key={x._id}
+                      onClick={() => setSel(i)}
+                      role="tab"
+                      aria-selected={i === sel}
+                      className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition shadow-sm ${
+                        i === sel
+                          ? 'border-orange bg-navy text-white ring-2 ring-orange/30'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-orange hover:bg-orange/5'
+                      }`}
+                    >
+                      <Icon name={x.icon} size={16} className={i === sel ? 'text-orange' : 'text-slate-400'} />
+                      <span className="whitespace-nowrap">{itemTitle}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -141,7 +156,7 @@ export default function Services() {
                   <div className="relative min-h-[300px] lg:col-span-5 lg:min-h-full">
                     <img
                       src={activeService.image ? assetUrl(activeService.image) : getServiceImage(activeService)}
-                      alt={activeService.title}
+                      alt={getServiceTitle(activeService, lang)}
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
@@ -150,20 +165,20 @@ export default function Services() {
                     {/* Overlay Badges */}
                     <div className="absolute top-4 left-4">
                       <span className="rounded-full bg-orange px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">
-                        FEATURED VERTICAL
+                        {isHi ? "प्रमुख सेवा" : "FEATURED VERTICAL"}
                       </span>
                     </div>
 
                     <div className="absolute bottom-5 left-5 right-5 text-white">
                       <div className="flex items-center gap-2 text-xs font-semibold text-orange">
                         <Icon name={activeService.icon} size={18} />
-                        <span>FIELD-PROVEN CAPABILITY</span>
+                        <span>{isHi ? "परीक्षित युद्ध क्षमता" : "FIELD-PROVEN CAPABILITY"}</span>
                       </div>
                       <h3 className="mt-1 font-heading text-2xl font-extrabold !text-white leading-tight">
-                        {activeService.title}
+                        {getServiceTitle(activeService, lang)}
                       </h3>
                       <p className="mt-2 text-xs text-slate-300 line-clamp-2">
-                        {activeService.short}
+                        {getServiceShort(activeService, lang)}
                       </p>
                     </div>
                   </div>
@@ -173,21 +188,21 @@ export default function Services() {
                     <div>
                       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                          TACTICAL EXECUTION SCOPE
+                          {isHi ? "रणनीतिक क्रियान्वयन दायरा" : "TACTICAL EXECUTION SCOPE"}
                         </span>
                         <Link 
                           to={`/services/${activeService.slug}`} 
                           className="text-xs font-bold text-orange hover:underline flex items-center gap-1"
                         >
-                          Full Blueprint <ChevronRight size={14} />
+                          {isHi ? "पूर्ण खाका" : "Full Blueprint"} <ChevronRight size={14} />
                         </Link>
                       </div>
 
                       <h2 className="mt-3 text-2xl md:text-3xl font-extrabold text-navy">
-                        {activeService.title}
+                        {getServiceTitle(activeService, lang)}
                       </h2>
                       <p className="mt-2 text-sm text-muted leading-relaxed">
-                        {activeService.overview || activeService.short}
+                        {getServiceOverview(activeService, lang) || getServiceShort(activeService, lang)}
                       </p>
 
                       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -197,10 +212,10 @@ export default function Services() {
                             <span className="grid h-5 w-5 place-items-center rounded bg-orange/10 text-orange">
                               <Check size={12} />
                             </span>
-                            What We Execute
+                            {isHi ? "हम क्या क्रियान्वित करते हैं" : "What We Execute"}
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-600">
-                            {activeService.whatWeDo?.slice(0, 4).map((item, idx) => (
+                            {getServiceWhatWeDo(activeService, lang).slice(0, 4).map((item, idx) => (
                               <li key={idx} className="flex items-start gap-2">
                                 <span className="mt-1 h-1.5 w-1.5 rounded-full bg-orange shrink-0" />
                                 <span>{item}</span>
@@ -215,10 +230,10 @@ export default function Services() {
                             <span className="grid h-5 w-5 place-items-center rounded bg-orange/10 text-orange">
                               <CheckCircle2 size={12} />
                             </span>
-                            Key Deliverables
+                            {isHi ? "प्रमुख परिणाम व डिलीवरी" : "Key Deliverables"}
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-600">
-                            {activeService.deliverables?.slice(0, 4).map((item, idx) => (
+                            {getServiceDeliverables(activeService, lang).slice(0, 4).map((item, idx) => (
                               <li key={idx} className="flex items-start gap-2">
                                 <span className="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                                 <span>{item}</span>
@@ -233,20 +248,20 @@ export default function Services() {
                     <div className="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <Link
-                          to={`/book-consultation?service=${encodeURIComponent(activeService.title)}`}
+                          to={`/book-consultation?service=${encodeURIComponent(getServiceTitle(activeService, lang))}`}
                           className="btn btn-primary shadow-md shadow-orange/20"
                         >
-                          Book Strategy Session <ArrowRight size={16} />
+                          {isHi ? "रणनीतिक सत्र बुक करें" : "Book Strategy Session"} <ArrowRight size={16} />
                         </Link>
                         <Link
                           to={`/services/${activeService.slug}`}
                           className="btn btn-ghost"
                         >
-                          Read Case Details
+                          {isHi ? "पूर्ण विवरण पढ़ें" : "Read Case Details"}
                         </Link>
                       </div>
                       <span className="text-xs text-slate-400">
-                        100% Confidential War Room Setup
+                        {isHi ? "100% गोपनीय वॉर रूम व्यवस्था" : "100% Confidential War Room Setup"}
                       </span>
                     </div>
 
@@ -259,8 +274,12 @@ export default function Services() {
             {/* Category Filter for Full Grid */}
             <div className="mt-16">
               <div className="max-w-2xl mx-auto text-center mb-8">
-                <h3 className="text-2xl sm:text-3xl font-extrabold font-heading text-navy">All 12 Campaign Verticals</h3>
-                <p className="text-xs sm:text-sm text-muted mt-1">Explore individual capabilities designed for multi-tiered Indian elections.</p>
+                <h3 className="text-2xl sm:text-3xl font-extrabold font-heading text-navy">
+                  {isHi ? "सभी 12 अभियान विभाग" : "All 12 Campaign Verticals"}
+                </h3>
+                <p className="text-xs sm:text-sm text-muted mt-1">
+                  {isHi ? "भारतीय चुनावों के प्रत्येक स्तर के लिए विशेष रूप से डिज़ाइन की गई क्षमताएं।" : "Explore individual capabilities designed for multi-tiered Indian elections."}
+                </p>
 
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
                   {categories.map((c) => (
@@ -273,7 +292,7 @@ export default function Services() {
                           : 'bg-white text-slate-600 border border-slate-200 hover:border-orange'
                       }`}
                     >
-                      {c.label}
+                      {isHi ? c.labelHi : c.label}
                     </button>
                   ))}
                 </div>
@@ -293,30 +312,50 @@ export default function Services() {
       </Section>
 
       {/* The 360° Integration Flywheel */}
-      <Section className="bg-white" title="How the 12 Verticals Integrate" sub="No vertical operates alone. Real campaigns win when data, digital and ground converge.">
+      <Section 
+        className="bg-white" 
+        title={isHi ? "12 विभाग एक साथ कैसे काम करते हैं" : "How the 12 Verticals Integrate"} 
+        sub={isHi ? "कोई भी विभाग अकेला काम नहीं करता। वास्तविक चुनाव तब जीते जाते हैं जब डेटा, डिजिटल और ज़मीनी कार्यकर्ता एक साथ जुटते हैं।" : "No vertical operates alone. Real campaigns win when data, digital and ground converge."}
+      >
         <div className="grid gap-6 md:grid-cols-4">
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
             <span className="font-heading text-2xl font-extrabold text-orange">01</span>
-            <h4 className="mt-2 text-base font-bold text-navy">Research Informs Message</h4>
-            <p className="mt-2 text-xs text-muted leading-relaxed">Surveys and public opinion polls reveal real public grievances, defining what the candidate must speak.</p>
+            <h4 className="mt-2 text-base font-bold text-navy">
+              {isHi ? "डेटा बनाता है संदेश" : "Research Informs Message"}
+            </h4>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              {isHi ? "सर्वेक्षण और जनमत संग्रह ज़मीनी मुद्दों को उजागर करते हैं, जिससे तय होता है कि प्रत्याशी को क्या बोलना चाहिए।" : "Surveys and public opinion polls reveal real public grievances, defining what the candidate must speak."}
+            </p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
             <span className="font-heading text-2xl font-extrabold text-orange">02</span>
-            <h4 className="mt-2 text-base font-bold text-navy">Digital Amplifies Ground</h4>
-            <p className="mt-2 text-xs text-muted leading-relaxed">Every rally, padyatra, and local speech is packaged into viral WhatsApp reels within 60 minutes.</p>
+            <h4 className="mt-2 text-base font-bold text-navy">
+              {isHi ? "डिजिटल फैलाता है प्रभाव" : "Digital Amplifies Ground"}
+            </h4>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              {isHi ? "हर रैली, पदयात्रा और भाषण को 60 मिनट के भीतर वायरल व्हाट्सएप रील्स और क्लिप्स में बदल दिया जाता है।" : "Every rally, padyatra, and local speech is packaged into viral WhatsApp reels within 60 minutes."}
+            </p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
             <span className="font-heading text-2xl font-extrabold text-orange">03</span>
-            <h4 className="mt-2 text-base font-bold text-navy">Cadre Verifies Reach</h4>
-            <p className="mt-2 text-xs text-muted leading-relaxed">Panna Pramukhs track whether campaign promises and candidate letters reached every household.</p>
+            <h4 className="mt-2 text-base font-bold text-navy">
+              {isHi ? "कैडर करता है सत्यापन" : "Cadre Verifies Reach"}
+            </h4>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              {isHi ? "पन्ना प्रमुख यह ट्रैक करते हैं कि अभियान के वादे और प्रत्याशी का पत्र हर घर तक पहुंचे हैं या नहीं।" : "Panna Pramukhs track whether campaign promises and candidate letters reached every household."}
+            </p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
             <span className="font-heading text-2xl font-extrabold text-orange">04</span>
-            <h4 className="mt-2 text-base font-bold text-navy">GOTV Converts into Votes</h4>
-            <p className="mt-2 text-xs text-muted leading-relaxed">Polling day war room tracks turnout hour-by-hour to ensure targeted voters cast their ballot.</p>
+            <h4 className="mt-2 text-base font-bold text-navy">
+              {isHi ? "GOTV दिलाता है वोट" : "GOTV Converts into Votes"}
+            </h4>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              {isHi ? "मतदान दिवस वॉर रूम घंटे-वार टर्नआउट ट्रैक करता है ताकि हर समर्थक मतदाता अपना वोट डाल सके।" : "Polling day war room tracks turnout hour-by-hour to ensure targeted voters cast their ballot."}
+            </p>
           </div>
         </div>
       </Section>
@@ -329,21 +368,23 @@ export default function Services() {
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-2xl">
               <span className="rounded-full bg-orange/20 px-3 py-1 text-xs font-semibold text-orange border border-orange/30">
-                CUSTOM CAMPAIGN BLUEPRINT
+                {isHi ? "विशेष अभियान योजना" : "CUSTOM CAMPAIGN BLUEPRINT"}
               </span>
               <h2 className="mt-3 text-3xl font-extrabold !text-white md:text-4xl">
-                Need a Custom Combination of Services?
+                {isHi ? "क्या आपको सेवाओं के विशेष संयोजन की आवश्यकता है?" : "Need a Custom Combination of Services?"}
               </h2>
               <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
-                Whether you need full 360° campaign management or specific modules like Panna Pramukh training or Digital War Room, we craft bespoke deployment plans.
+                {isHi 
+                  ? "चाहे आपको संपूर्ण 360° अभियान प्रबंधन चाहिए या पन्ना प्रमुख प्रशिक्षण और डिजिटल वॉर रूम जैसे विशिष्ट विभाग, हम आपकी आवश्यकतानुसार योजना तैयार करते हैं।"
+                  : "Whether you need full 360° campaign management or specific modules like Panna Pramukh training or Digital War Room, we craft bespoke deployment plans."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link to="/book-consultation" className="btn btn-primary shadow-lg shadow-orange/30 px-6 py-3.5">
-                Request Tailored Scope
+                {isHi ? "विशेष योजना का अनुरोध करें" : "Request Tailored Scope"}
               </Link>
-              <a href={`tel:${site.phone}`} className="btn btn-outline px-5 py-3.5 flex items-center gap-2">
-                <PhoneCall size={16} /> Hotline: {site.phone}
+              <a href={`tel:${site?.phone || '+91 98765 43210'}`} className="btn btn-outline px-5 py-3.5 flex items-center gap-2">
+                <PhoneCall size={16} /> {isHi ? "हेल्पलाइन" : "Hotline"}: {site?.phone || '+91 98765 43210'}
               </a>
             </div>
           </div>

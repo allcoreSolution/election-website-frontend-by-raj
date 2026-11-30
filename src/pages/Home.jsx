@@ -91,8 +91,8 @@ export default function Home() {
     <>
       <Seo page="home" />
 
-      {/* Hero Section (Full Viewport on Screen Load, Stats Strip on Scroll) */}
-      <div className="relative overflow-hidden bg-[#030914] text-white min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] flex flex-col justify-between">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-[#030914] text-white min-h-[calc(100vh-90px)] flex flex-col justify-between">
         {/* Ambient war room radial glow & fine grid */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-orange/20 via-blue-600/10 to-transparent blur-3xl pointer-events-none" />
         <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
@@ -153,14 +153,18 @@ export default function Home() {
                   <span>{t('heroBadge')}</span>
                 </div>
 
-                {/* Main Heading */}
-                <h1 className="mt-3.5 sm:mt-4 text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] xl:text-[66px] font-extrabold tracking-tight leading-[1.08] !text-white">
+                {/* Main Heading (Adjusted line-height, padding, and tracking to eliminate Devanagari matra clipping) */}
+                <h1 className={`mt-3.5 sm:mt-4 font-extrabold !text-white ${
+                  lang === 'hi'
+                    ? 'text-3xl sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[58px] leading-[1.28] lg:leading-[1.24] tracking-normal'
+                    : 'text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] xl:text-[66px] leading-[1.12] tracking-tight'
+                }`}>
                   {home?.heroTitle ? (
                     home.heroTitle
                   ) : (
                     <>
-                      {t('heroTitlePart1')}{' '}
-                      <span className="block mt-1 sm:mt-1.5 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
+                      <span className="inline-block py-0.5">{t('heroTitlePart1')}</span>{' '}
+                      <span className="block mt-1 sm:mt-1.5 pb-2.5 pt-1 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24] filter drop-shadow-sm">
                         {t('heroTitlePart2')}
                       </span>
                     </>
