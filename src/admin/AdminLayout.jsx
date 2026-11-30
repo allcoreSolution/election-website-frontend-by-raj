@@ -86,28 +86,13 @@ function AdminLayout() {
         <div>
           {/* Logo & Header */}
           <div className="mb-5 flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/5 p-3">
-            <div className="flex items-center gap-2.5">
-              {site.logo ? (
-                <img
-                  src={assetUrl(site.logo)}
-                  alt="Logo"
-                  className="h-8 w-auto max-w-[80px] object-contain brightness-0 invert"
-                />
-              ) : (
-                <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange to-amber-500 flex items-center justify-center font-black text-white text-xs shadow-md shadow-orange/30">
-                  {site.name ? site.name.charAt(0) : '360°'}
-                </div>
-              )}
-              <div>
-                <div className="font-heading text-base font-extrabold tracking-tight leading-tight text-white">
-                  {site.name ? site.name : <>JANMAT<span className="text-orange">360°</span></>}
-                </div>
-                <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>War Room Console</span>
-                </div>
-              </div>
-            </div>
+            <Link to="/admin" className="flex items-center gap-2">
+              <img
+                src={assetUrl(site.logo || '/matshakti-logo-transparent.png')}
+                alt="MatShakti"
+                className="h-8.5 w-auto max-w-[140px] object-contain"
+              />
+            </Link>
 
             {/* Hide Sidebar button */}
             <button 

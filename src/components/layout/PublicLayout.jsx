@@ -63,33 +63,12 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-2xs">
       <div className="container-x flex h-[56px] sm:h-[60px] items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group" aria-label={`${site.name || 'Janmat360'} home`}>
-          {site.logo ? (
-            <img
-              src={assetUrl(site.logo)}
-              alt={site.name || 'Janmat360'}
-              className="h-8 sm:h-9 w-auto max-w-[120px] sm:max-w-[150px] object-contain transition-transform group-hover:scale-105"
-            />
-          ) : null}
-          <div className="font-heading leading-none">
-            <span className="text-[20px] sm:text-[23px] font-extrabold tracking-tight text-navy block">
-              {site.name ? (
-                site.name.includes('360') ? (
-                  <>
-                    {site.name.split('360')[0]}
-                    <span className="text-orange">360{site.name.split('360')[1] || '°'}</span>
-                  </>
-                ) : (
-                  site.name
-                )
-              ) : (
-                <>JANMAT<span className="text-orange">360°</span></>
-              )}
-            </span>
-            <small className="mt-0.5 block text-[8px] sm:text-[8.5px] font-semibold tracking-[0.2em] text-muted uppercase">
-              {site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
-            </small>
-          </div>
+        <Link to="/" className="flex items-center gap-2.5 group" aria-label={`${site.name || 'MatShakti'} home`}>
+          <img
+            src={assetUrl(site.logo || '/matshakti-logo-light.png')}
+            alt={site.name || 'MatShakti'}
+            className="h-9 sm:h-10 md:h-11 w-auto max-w-[170px] sm:max-w-[210px] object-contain transition-transform group-hover:scale-105"
+          />
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           {links.map(([to, k]) =>
@@ -118,15 +97,11 @@ function Navbar() {
           <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}
             className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white p-6" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                {site.logo && (
-                  <img src={assetUrl(site.logo)} alt={site.name || 'Logo'} className="h-7 w-auto object-contain" />
-                )}
-                <div>
-                  <div className="font-heading text-lg font-extrabold text-navy">{site.name || 'JANMAT360°'}</div>
-                  <div className="text-[8px] font-semibold tracking-wider text-muted uppercase">{site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}</div>
-                </div>
-              </div>
+              <img
+                src={assetUrl(site.logo || '/matshakti-logo-light.png')}
+                alt={site.name || 'MatShakti'}
+                className="h-9 w-auto max-w-[170px] object-contain"
+              />
               <button className="rounded-lg border border-slate-300 p-2" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
             </div>
             {links.map(([to, k]) => <NavLink key={k} to={to} end={to === '/'} className={({ isActive }) => `border-b border-slate-100 py-3 text-xl font-semibold ${isActive ? 'text-orange' : ''}`}>{t(k)}</NavLink>)}
@@ -147,36 +122,15 @@ function Footer() {
       <div className="container-x grid gap-10 py-12 md:grid-cols-4">
         {/* Brand Column */}
         <div className="md:col-span-1 space-y-3">
-          <Link to="/" className="flex items-center gap-2.5 group block">
-            {site.logo ? (
-              <img
-                src={assetUrl(site.logo)}
-                alt={site.name || 'Janmat360'}
-                className="h-8 sm:h-9 w-auto max-w-[120px] object-contain brightness-0 invert"
-              />
-            ) : null}
-            <div>
-              <span className="font-heading text-2xl font-extrabold text-white block">
-                {site.name ? (
-                  site.name.includes('360') ? (
-                    <>
-                      {site.name.split('360')[0]}
-                      <span className="text-orange">360{site.name.split('360')[1] || '°'}</span>
-                    </>
-                  ) : (
-                    site.name
-                  )
-                ) : (
-                  <>JANMAT<span className="text-orange">360°</span></>
-                )}
-              </span>
-              <small className="block text-[9px] font-semibold tracking-[0.2em] text-slate-400 mt-0.5 uppercase">
-                {site.subname || 'ELECTION CAMPAIGN MANAGEMENT'}
-              </small>
-            </div>
+          <Link to="/" className="block group mb-3" aria-label="MatShakti home">
+            <img
+              src={assetUrl('/matshakti-logo-transparent.png')}
+              alt="MatShakti Logo"
+              className="h-11 sm:h-12 w-auto max-w-[200px] object-contain transition-transform group-hover:scale-105"
+            />
           </Link>
           <p className="text-xs text-slate-400 leading-relaxed">
-            {site.tagline || 'End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.'}
+            {site.tagline || 'सशक्त भारत, सशक्त लोकतंत्र — End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.'}
           </p>
           <div className="space-y-1.5 pt-1 text-xs text-slate-300">
             {site.address && (

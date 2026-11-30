@@ -17,7 +17,11 @@ export default function Login() {
   return (
     <div className="grid min-h-screen place-items-center bg-navy p-4">
       <form onSubmit={handleSubmit(submit)} noValidate className="card w-full max-w-sm space-y-4">
-        <div className="text-center"><Lock className="mx-auto text-orange" /><h1 className="mt-2 text-2xl font-bold">Admin login</h1><p className="text-sm text-muted">Janmat360 control panel</p></div>
+        <div className="text-center">
+          <img src="/matshakti-logo-transparent.png" alt="MatShakti" className="h-11 mx-auto object-contain mb-3" />
+          <h1 className="text-2xl font-bold font-heading text-navy">Admin Login</h1>
+          <p className="text-xs text-muted mt-0.5">MatShakti War Room Command Console</p>
+        </div>
         <div><label className="label" htmlFor="em">Email</label><input id="em" type="email" autoComplete="username" className="input" {...register('email', { required: 'Email is required' })} />{errors.email && <p className="err">{errors.email.message}</p>}</div>
         <div><label className="label" htmlFor="pw">Password</label><input id="pw" type="password" autoComplete="current-password" className="input" {...register('password', { required: 'Password is required' })} />{errors.password && <p className="err">{errors.password.message}</p>}</div>
         <button className="btn btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>

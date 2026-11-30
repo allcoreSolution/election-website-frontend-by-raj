@@ -3,16 +3,16 @@ import api from '../services/api';
 
 const defaults = {
   site: {
-    name: 'JANMAT360°',
-    subname: 'ELECTION CAMPAIGN MANAGEMENT',
-    logo: '',
-    favicon: '',
+    name: 'MatShakti',
+    subname: 'STRATEGY • CONNECT • EMPOWER',
+    logo: '/matshakti-logo-transparent.png',
+    favicon: '/favicon.png',
     phone: '+91 98765 43210',
-    email: 'info@janmat360.in',
+    email: 'info@matshakti.in',
     whatsapp: '+91 98765 43210',
     address: 'New Delhi, India',
     hours: '24/7 Strategic War Room Desk',
-    tagline: 'End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.',
+    tagline: 'सशक्त भारत, सशक्त लोकतंत्र — End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.',
     facebook: '',
     instagram: '',
     youtube: '',
