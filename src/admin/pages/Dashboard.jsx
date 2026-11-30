@@ -6,7 +6,7 @@ import {
   CalendarCheck, MessageSquareQuote, ChevronRight, ArrowUpRight, Plus, Sparkles, 
   ShieldCheck, Database, PhoneCall, Radio, Activity, ExternalLink,
   Clock, CheckCircle2, AlertCircle, TrendingUp, Compass, Award, BarChart3,
-  SlidersHorizontal, Zap
+  SlidersHorizontal, Zap, Download
 } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
 import { Skeleton } from '../../components/common/ui';
@@ -343,7 +343,10 @@ function MicroBoothRadialGauge() {
 
       <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-muted">
         <span className="font-medium">{activeDataset.fullTitle}</span>
-        <span className="font-bold text-orange hover:underline cursor-pointer">Constituency Deep-Dive →</span>
+        <Link to="/admin/projects" className="font-bold text-orange hover:underline cursor-pointer flex items-center gap-1">
+          <span>Constituency Deep-Dive</span>
+          <ChevronRight size={12} />
+        </Link>
       </div>
     </div>
   );
@@ -631,9 +634,31 @@ function CampaignVelocityChart() {
           <Activity size={13} className="text-orange" />
           Real-time algorithmic curve interpolated from {currentMode.points.length} electoral phases
         </span>
-        <span className="font-bold text-orange hover:underline cursor-pointer">
-          Export Telemetry CSV →
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            const headers = ['Phase_Name', 'Period', 'Voter_Engagement', 'Telemetry_Metric', 'Growth_Swing'];
+            const rows = currentMode.points.map((p) => [
+              `"${p.label.replace(/"/g, '""')}"`,
+              `"${p.date.replace(/"/g, '""')}"`,
+              `"${p.value.replace(/"/g, '""')}"`,
+              `"${p.leads.replace(/"/g, '""')}"`,
+              `"${p.change.replace(/"/g, '""')}"`,
+            ]);
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `janmat360_telemetry_${activeMode}_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }}
+          className="font-bold text-orange hover:underline cursor-pointer flex items-center gap-1"
+        >
+          <span>Export Telemetry CSV</span>
+          <Download size={12} />
+        </button>
       </div>
     </div>
   );
@@ -722,6 +747,7 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 to="/admin/services"
+                state={{ openCreate: true }}
                 className="inline-flex items-center gap-2 rounded-xl bg-orange px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all"
               >
                 <Plus size={15} />
@@ -729,6 +755,7 @@ export default function Dashboard() {
               </Link>
               <Link
                 to="/admin/projects"
+                state={{ openCreate: true }}
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all"
               >
                 <Plus size={15} />
@@ -736,6 +763,7 @@ export default function Dashboard() {
               </Link>
               <Link
                 to="/admin/jobs"
+                state={{ openCreate: true }}
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all"
               >
                 <Plus size={15} />

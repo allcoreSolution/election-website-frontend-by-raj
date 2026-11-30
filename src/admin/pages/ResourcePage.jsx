@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Navigate, useParams, Link } from 'react-router-dom';
+import { Navigate, useParams, Link, useLocation } from 'react-router-dom';
 import { 
   Plus, Pencil, Trash2, Search, SlidersHorizontal, ChevronLeft, ChevronRight, 
   X, AlertTriangle, LayoutGrid, List, ExternalLink, Star, Eye, EyeOff, 
@@ -62,6 +62,7 @@ export default function ResourcePage() {
 
 function Manager({ resourceName, cfg }) {
   const toast = useToast();
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
@@ -72,11 +73,26 @@ function Manager({ resourceName, cfg }) {
   const [edit, setEdit] = useState(null);
   const [del, setDel] = useState(null);
 
+  // Automatically open Add Form if redirected with openCreate state
+  useEffect(() => {
+    if (location.state?.openCreate) {
+      setEdit({});
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
   const load = useCallback(() => {
     setLoading(true);
     const limit = viewMode === 'grid' ? 50 : 10;
     
-    api.get(cfg.endpoint, { params: { page, limit, q: q || undefined, status: status || undefined } })
+    let filterParams = { page, limit, q: q || undefined };
+    if (status) {
+      if (status === 'published') filterParams.published = true;
+      else if (status === 'draft') filterParams.published = false;
+      else filterParams.status = status;
+    }
+
+    api.get(cfg.endpoint, { params: filterParams })
       .then((r) => setData(r.data))
       .catch((e) => toast.error(errMsg(e)))
       .finally(() => setLoading(false));
@@ -85,6 +101,7 @@ function Manager({ resourceName, cfg }) {
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
   const remove = async () => {
+    if (!del) return;
     try {
       await api.delete(`${cfg.endpoint}/${del._id}`);
       toast.success('Record successfully deleted');
@@ -98,7 +115,7 @@ function Manager({ resourceName, cfg }) {
   const togglePublish = async (record) => {
     try {
       const updatedStatus = !record.published;
-      await api.put(`${cfg.endpoint}/${record._id}`, { ...record, published: updatedStatus });
+      await api.put(`${cfg.endpoint}/${record._id}`, { published: updatedStatus });
       toast.success(`${record.title || record.name} marked as ${updatedStatus ? 'Published' : 'Draft'}`);
       load();
     } catch (e) {
@@ -108,7 +125,7 @@ function Manager({ resourceName, cfg }) {
 
   const updateStatus = async (record, nextStatus) => {
     try {
-      await api.put(`${cfg.endpoint}/${record._id}`, { ...record, status: nextStatus });
+      await api.put(`${cfg.endpoint}/${record._id}`, { status: nextStatus });
       toast.success(`Status updated to "${nextStatus}"`);
       load();
     } catch (e) {
@@ -119,12 +136,38 @@ function Manager({ resourceName, cfg }) {
   const toggleLeadership = async (member) => {
     try {
       const updated = !member.leadership;
-      await api.put(`${cfg.endpoint}/${member._id}`, { ...member, leadership: updated });
+      await api.put(`${cfg.endpoint}/${member._id}`, { leadership: updated });
       toast.success(`${member.name} updated to ${updated ? 'Leadership' : 'Core Cadre'}`);
       load();
     } catch (e) {
       toast.error(errMsg(e));
     }
+  };
+
+  const exportCSV = () => {
+    const list = displayedItems.length ? displayedItems : items;
+    if (!list || !list.length) {
+      toast.error('No records available to export');
+      return;
+    }
+    const headers = cfg.columns.map((c) => `"${c.label}"`);
+    const rows = list.map((r) =>
+      cfg.columns.map((c) => {
+        let val = c.key.split('.').reduce((o, k) => o?.[k], r) ?? '';
+        if (typeof val === 'boolean') val = val ? 'Yes' : 'No';
+        if (c.type === 'date' && val) val = new Date(val).toLocaleDateString('en-IN');
+        return `"${String(val).replace(/"/g, '""')}"`;
+      }).join(',')
+    );
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `janmat360_${resourceName}_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success(`Exported ${list.length} records as CSV`);
   };
 
   const items = data.items || [];
@@ -151,11 +194,13 @@ function Manager({ resourceName, cfg }) {
     return items;
   }, [items, resourceName, subFilter]);
 
+  let content = null;
+
   // ==========================================
   // 1. SERVICES MANAGEMENT DESK
   // ==========================================
   if (resourceName === 'services') {
-    return (
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-orange/15 blur-3xl pointer-events-none" />
@@ -171,12 +216,20 @@ function Manager({ resourceName, cfg }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export CSV</span>
+              </button>
               <a href="/services" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
                 <span>View Live Services</span>
                 <ExternalLink size={13} />
               </a>
               {cfg.canCreate && (
-                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all">
+                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer">
                   <Plus size={15} />
                   <span>Add New Service</span>
                 </button>
@@ -290,13 +343,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 2. PROJECTS (VICTORIES & CASE STUDIES) DESK
-  // ==========================================
-  if (resourceName === 'projects') {
-    return (
+  } else if (resourceName === 'projects') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none" />
@@ -312,12 +360,20 @@ function Manager({ resourceName, cfg }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export CSV</span>
+              </button>
               <a href="/our-work" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
                 <span>View Our Work</span>
                 <ExternalLink size={13} />
               </a>
               {cfg.canCreate && (
-                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all">
+                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer">
                   <Plus size={15} />
                   <span>New Case Study</span>
                 </button>
@@ -446,13 +502,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 3. JOBS & CAREERS MANAGEMENT DESK
-  // ==========================================
-  if (resourceName === 'jobs') {
-    return (
+  } else if (resourceName === 'jobs') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
@@ -468,12 +519,20 @@ function Manager({ resourceName, cfg }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export CSV</span>
+              </button>
               <a href="/careers" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
                 <span>View Public Careers</span>
                 <ExternalLink size={13} />
               </a>
               {cfg.canCreate && (
-                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all">
+                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer">
                   <Plus size={15} />
                   <span>Post Job Opening</span>
                 </button>
@@ -581,13 +640,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 4. JOB APPLICATIONS PIPELINE DESK
-  // ==========================================
-  if (resourceName === 'applications') {
-    return (
+  } else if (resourceName === 'applications') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
@@ -602,10 +656,19 @@ function Manager({ resourceName, cfg }) {
                 Review candidate resume submissions, inspect cover notes, evaluate applicant stages, and update recruitment status.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white">
-                Total Submissions: <strong className="text-emerald-400">{data.total}</strong>
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export Applications CSV</span>
+              </button>
+              <Link to="/admin/jobs" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
+                <span>Manage Job Openings</span>
+                <ArrowUpRight size={13} />
+              </Link>
             </div>
           </div>
           <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-white/10 pt-4 text-xs">
@@ -706,7 +769,7 @@ function Manager({ resourceName, cfg }) {
                   {a.resume && (
                     <div className="mt-3">
                       <a
-                        href={assetUrl(a.resume)}
+                        href={a.resume?.startsWith('http') ? a.resume : `${api.defaults.baseURL}/applications/${a._id}/resume`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 rounded-xl border border-orange/30 bg-orange/5 px-3 py-1.5 text-xs font-bold text-orange hover:bg-orange hover:text-white transition-all w-full justify-center"
@@ -741,13 +804,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 5. CONTACT INQUIRIES & LEADS DESK
-  // ==========================================
-  if (resourceName === 'contacts') {
-    return (
+  } else if (resourceName === 'contacts') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none" />
@@ -762,10 +820,19 @@ function Manager({ resourceName, cfg }) {
                 Direct dispatches received from political parties, candidate campaign war rooms, and parliamentary offices.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white">
-                Total Inquiries: <strong className="text-orange">{data.total}</strong>
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export Inquiries CSV</span>
+              </button>
+              <a href="/contact" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
+                <span>Live Contact Form</span>
+                <ExternalLink size={13} />
+              </a>
             </div>
           </div>
           <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-white/10 pt-4 text-xs">
@@ -903,13 +970,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 6. CONSULTATION BOOKINGS DESK
-  // ==========================================
-  if (resourceName === 'consultations') {
-    return (
+  } else if (resourceName === 'consultations') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-orange/15 blur-3xl pointer-events-none" />
@@ -924,10 +986,19 @@ function Manager({ resourceName, cfg }) {
                 Direct briefing requests from political candidates, party chiefs, and campaign coordinators.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white">
-                Total Bookings: <strong className="text-orange">{data.total}</strong>
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export Bookings CSV</span>
+              </button>
+              <a href="/book-consultation" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
+                <span>Live Booking Desk</span>
+                <ExternalLink size={13} />
+              </a>
             </div>
           </div>
           <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-white/10 pt-4 text-xs">
@@ -1073,13 +1144,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 7. TESTIMONIALS & LEADER ENDORSEMENTS DESK
-  // ==========================================
-  if (resourceName === 'testimonials') {
-    return (
+  } else if (resourceName === 'testimonials') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-teal-500/15 blur-3xl pointer-events-none" />
@@ -1095,12 +1161,20 @@ function Manager({ resourceName, cfg }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export CSV</span>
+              </button>
               <a href="/about" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
                 <span>View on About Page</span>
                 <ExternalLink size={13} />
               </a>
               {cfg.canCreate && (
-                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all">
+                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer">
                   <Plus size={15} />
                   <span>Add Endorsement</span>
                 </button>
@@ -1226,13 +1300,8 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
-  }
-
-  // ==========================================
-  // 8. TEAM CADRE DESK
-  // ==========================================
-  if (resourceName === 'team') {
-    return (
+  } else if (resourceName === 'team') {
+    content = (
       <div className="space-y-6">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#030914] via-[#07172e] to-[#0b244d] p-6 text-white shadow-xl border border-white/10">
           <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-purple-600/15 blur-3xl pointer-events-none" />
@@ -1248,12 +1317,20 @@ function Manager({ resourceName, cfg }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={exportCSV}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Export CSV</span>
+              </button>
               <a href="/team" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all">
                 <span>View Public Team Page</span>
                 <ExternalLink size={13} />
               </a>
               {cfg.canCreate && (
-                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all">
+                <button onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-lg shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer">
                   <Plus size={15} />
                   <span>Add Strategist</span>
                 </button>
@@ -1374,78 +1451,115 @@ function Manager({ resourceName, cfg }) {
         )}
       </div>
     );
+  } else {
+    content = (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-navy tracking-tight">{cfg.title}</h1>
+              <span className="rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-bold text-orange border border-orange/20">
+                {data.total} records
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-muted">Manage, filter, create, and update records for {cfg.title.toLowerCase()}.</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={exportCSV}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer shadow-2xs"
+            >
+              <Download size={13} />
+              <span>Export CSV</span>
+            </button>
+            {cfg.canCreate && (
+              <button
+                className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange/30 hover:bg-orange/90 transition-all cursor-pointer"
+                onClick={() => setEdit({})}
+              >
+                <Plus size={15} />
+                <span>Add New Record</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:border-orange focus:outline-none focus:ring-1 focus:ring-orange/30"
+                placeholder={`Search ${cfg.title.toLowerCase()}…`}
+                value={q}
+                onChange={(e) => { setQ(e.target.value); setPage(1); }}
+              />
+              {q && <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X size={14} /></button>}
+            </div>
+
+            {cfg.statuses && (
+              <select
+                className="rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-medium text-slate-700 shadow-2xs focus:border-orange"
+                value={status}
+                onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+              >
+                <option value="">All Statuses</option>
+                {cfg.statuses.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            )}
+          </div>
+          <span className="text-xs text-muted hidden sm:inline">Showing Page <strong>{page}</strong> of <strong>{data.pages || 1}</strong></span>
+        </div>
+
+        <GenericTable cfg={cfg} items={items} onEdit={setEdit} onDel={setDel} loading={loading} />
+      </div>
+    );
   }
 
-  // ==========================================
-  // 9. GENERIC RESOURCE VIEW
-  // ==========================================
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+    <div className="space-y-6">
+      {content}
+
+      {/* Global Pagination Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4 text-xs text-muted">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-navy tracking-tight">{cfg.title}</h1>
-            <span className="rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-bold text-orange border border-orange/20">
-              {data.total} records
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-muted">Manage, filter, create, and update records for {cfg.title.toLowerCase()}.</p>
+          Showing <span className="font-bold text-navy">{displayedItems.length}</span> of <span className="font-bold text-navy">{data.total}</span> records {data.pages > 1 && `(Page ${page} of ${data.pages})`}
         </div>
-
-        {cfg.canCreate && (
+        <div className="flex items-center gap-1.5 text-xs">
           <button
-            className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange/30 hover:bg-orange/90 transition-all"
-            onClick={() => setEdit({})}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            disabled={page <= 1}
+            onClick={() => setPage(Math.max(1, page - 1))}
           >
-            <Plus size={15} />
-            <span>Add New Record</span>
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
-          <div className="relative flex-1 min-w-[220px]">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:border-orange focus:outline-none focus:ring-1 focus:ring-orange/30"
-              placeholder={`Search ${cfg.title.toLowerCase()}…`}
-              value={q}
-              onChange={(e) => { setQ(e.target.value); setPage(1); }}
-            />
-            {q && <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X size={14} /></button>}
-          </div>
-
-          {cfg.statuses && (
-            <select
-              className="rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-medium text-slate-700 shadow-2xs focus:border-orange"
-              value={status}
-              onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-            >
-              <option value="">All Statuses</option>
-              {cfg.statuses.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          )}
-        </div>
-        <span className="text-xs text-muted hidden sm:inline">Showing Page <strong>{page}</strong> of <strong>{data.pages || 1}</strong></span>
-      </div>
-
-      <GenericTable cfg={cfg} items={items} onEdit={setEdit} onDel={setDel} loading={loading} />
-
-      <div className="flex flex-wrap items-center justify-between border-t border-slate-200/80 px-5 py-3 bg-white rounded-xl shadow-xs text-xs">
-        <span className="text-muted">Total records: <strong className="text-navy">{data.total}</strong></span>
-        <div className="flex items-center gap-2">
-          <button className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             <ChevronLeft size={13} />
           </button>
           <span className="px-2 font-medium text-slate-700">{page} / {data.pages || 1}</span>
-          <button className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40" disabled={page >= data.pages} onClick={() => setPage(page + 1)}>
+          <button
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            disabled={page >= (data.pages || 1)}
+            onClick={() => setPage(page + 1)}
+          >
             <ChevronRight size={13} />
           </button>
         </div>
       </div>
 
-      {edit && <RecordForm cfg={cfg} record={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); }} />}
+      {/* Unified Record Form Modal */}
+      {edit && (
+        <RecordForm
+          cfg={cfg}
+          record={edit}
+          onClose={() => setEdit(null)}
+          onSaved={() => {
+            setEdit(null);
+            load();
+          }}
+        />
+      )}
+
+      {/* Unified Delete Confirmation Modal */}
       {del && (
         <Modal title="Confirm Record Deletion" onClose={() => setDel(null)}>
           <div className="space-y-4">
@@ -1453,12 +1567,26 @@ function Manager({ resourceName, cfg }) {
               <AlertTriangle size={18} className="shrink-0 text-rose-600 mt-0.5" />
               <div>
                 <p className="font-bold">Permanent Deletion Warning</p>
-                <p className="mt-0.5 text-rose-700">Are you sure you want to delete this record? This action cannot be reversed.</p>
+                <p className="mt-0.5 text-rose-700">
+                  Are you sure you want to delete this record ({del.title || del.name || 'this item'})? This action cannot be reversed.
+                </p>
               </div>
             </div>
             <div className="flex justify-end gap-2.5 pt-2">
-              <button type="button" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700" onClick={() => setDel(null)}>Cancel</button>
-              <button type="button" className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700" onClick={remove}>Yes, Delete Record</button>
+              <button
+                type="button"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                onClick={() => setDel(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer shadow-sm"
+                onClick={remove}
+              >
+                Yes, Delete Record
+              </button>
             </div>
           </div>
         </Modal>
