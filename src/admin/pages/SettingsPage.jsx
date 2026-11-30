@@ -56,15 +56,24 @@ const SEO_SECTIONS = [
 // --- Specialized SEO Management View ---
 function SeoManager({ initial }) {
   const toast = useToast();
-  const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({ defaultValues: initial || {} });
+  const { updateSettingGroup, reloadSettings } = useSettings();
+  const { register, handleSubmit, setValue, watch, reset, formState: { isSubmitting } } = useForm({ defaultValues: initial || {} });
   const [activeSeoTab, setActiveSeoTab] = useState('global');
   const [previewPage, setPreviewPage] = useState('default');
+
+  useEffect(() => {
+    if (initial && Object.keys(initial).length > 0) {
+      reset(initial);
+    }
+  }, [initial, reset]);
 
   const watchedValues = watch();
 
   const save = async (value) => {
     try {
       await api.put('/settings/seo', { value });
+      if (updateSettingGroup) updateSettingGroup('seo', value);
+      if (reloadSettings) reloadSettings();
       toast.success('SEO Meta architecture updated successfully');
     } catch (e) {
       toast.error(errMsg(e));
@@ -438,35 +447,54 @@ function SiteSettingsManager({ initial }) {
   const toast = useToast();
   const { updateSettingGroup, reloadSettings } = useSettings();
   const [activeTab, setActiveTab] = useState('brand');
-  const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({
+  
+  const siteDefaults = {
+    name: 'MatShakti',
+    subname: 'STRATEGY • CONNECT • EMPOWER',
+    logo: '/matshakti-logo-light.png',
+    favicon: '/favicon.png?v=2',
+    phone: '+91 98765 43210',
+    whatsapp: '+91 98765 43210',
+    email: 'info@matshakti.in',
+    altEmail: '',
+    address: 'New Delhi, India',
+    hours: '24/7 Strategic War Room Desk',
+    tagline: 'सशक्त भारत, सशक्त लोकतंत्र — End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.',
+    mapsUrl: '',
+    facebook: '',
+    instagram: '',
+    youtube: '',
+    x: '',
+    linkedin: '',
+  };
+
+  const { register, handleSubmit, setValue, watch, reset, formState: { isSubmitting } } = useForm({
     defaultValues: {
-      name: 'MatShakti',
-      subname: 'ELECTION CAMPAIGN MANAGEMENT',
-      logo: '',
-      favicon: '',
-      phone: '+91 98765 43210',
-      whatsapp: '+91 98765 43210',
-      email: 'info@matshakti.in',
-      altEmail: '',
-      address: 'New Delhi, India',
-      hours: '24/7 Strategic War Room Desk',
-      tagline: 'End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.',
-      mapsUrl: '',
-      facebook: '',
-      instagram: '',
-      youtube: '',
-      x: '',
-      linkedin: '',
+      ...siteDefaults,
       ...(initial || {}),
     }
   });
+
+  useEffect(() => {
+    if (initial && Object.keys(initial).length > 0) {
+      reset({
+        ...siteDefaults,
+        ...initial,
+      });
+    }
+  }, [initial, reset]);
 
   const watched = watch();
 
   const save = async (value) => {
     try {
-      await api.put('/settings/site', { value });
-      if (updateSettingGroup) updateSettingGroup('site', value);
+      const payload = {
+        ...value,
+        logo: watched.logo !== undefined ? watched.logo : (value.logo || ''),
+        favicon: watched.favicon !== undefined ? watched.favicon : (value.favicon || ''),
+      };
+      await api.put('/settings/site', { value: payload });
+      if (updateSettingGroup) updateSettingGroup('site', payload);
       if (reloadSettings) reloadSettings();
       toast.success('Website logo, name, phone, email & location coordinates updated successfully!');
     } catch (e) {
@@ -476,6 +504,9 @@ function SiteSettingsManager({ initial }) {
 
   return (
     <form onSubmit={handleSubmit(save)} className="space-y-6">
+      {/* Hidden inputs to guarantee registration of logo and favicon in form data */}
+      <input type="hidden" {...register('logo')} />
+      <input type="hidden" {...register('favicon')} />
       
       {/* Live Website Header Simulator (Interactive Preview) */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
@@ -897,11 +928,20 @@ function SiteSettingsManager({ initial }) {
 // --- Standard Generic Group for Content & Other Views ---
 function ContentGroup({ g, initial }) {
   const toast = useToast();
-  const { register, handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm({ defaultValues: initial });
+  const { updateSettingGroup, reloadSettings } = useSettings();
+  const { register, handleSubmit, setValue, watch, reset, formState: { isSubmitting } } = useForm({ defaultValues: initial || {} });
+
+  useEffect(() => {
+    if (initial && Object.keys(initial).length > 0) {
+      reset(initial);
+    }
+  }, [initial, reset]);
 
   const save = async (value) => {
     try {
       await api.put(`/settings/${g.key}`, { value });
+      if (updateSettingGroup) updateSettingGroup(g.key, value);
+      if (reloadSettings) reloadSettings();
       toast.success(`${g.title} saved successfully`);
     } catch (e) {
       toast.error(errMsg(e));

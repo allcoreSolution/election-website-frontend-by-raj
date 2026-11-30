@@ -5,8 +5,8 @@ const defaults = {
   site: {
     name: 'MatShakti',
     subname: 'STRATEGY • CONNECT • EMPOWER',
-    logo: '/matshakti-logo-transparent.png',
-    favicon: '/favicon.png',
+    logo: '/matshakti-logo-light.png',
+    favicon: '/favicon.png?v=2',
     phone: '+91 98765 43210',
     email: 'info@matshakti.in',
     whatsapp: '+91 98765 43210',
@@ -19,14 +19,13 @@ const defaults = {
     x: '',
     linkedin: '',
   },
-  home: {
-    heroTitle: 'Campaigns built on research, run on the ground.',
-    heroText: 'MatShakti manages the complete election campaign: research, strategy, communication, field teams and election-day coordination.',
-    introTitle: 'A 360° partner for election campaigns',
-    introText: 'MatShakti brings research, strategy, media, digital and field operations together under one accountable team.',
-  },
+  home: {},
   about: {},
-  seo: {},
+  seo: {
+    defaultTitle: 'MatShakti | Election Campaign Management',
+    defaultDescription: 'End-to-end election campaign management: research, strategy, communication, ground operations and election-day coordination.',
+    ogImage: '',
+  },
 };
 
 const Ctx = createContext({

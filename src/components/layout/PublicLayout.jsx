@@ -122,10 +122,10 @@ function Footer() {
       <div className="container-x grid gap-10 py-12 md:grid-cols-4">
         {/* Brand Column */}
         <div className="md:col-span-1 space-y-3">
-          <Link to="/" className="block group mb-3" aria-label="MatShakti home">
+          <Link to="/" className="block group mb-3" aria-label={`${site.name || 'MatShakti'} home`}>
             <img
-              src={assetUrl('/matshakti-logo-transparent.png')}
-              alt="MatShakti Logo"
+              src={site.logo ? assetUrl(site.logo) : assetUrl('/matshakti-logo-transparent.png')}
+              alt={site.name || 'MatShakti'}
               className="h-11 sm:h-12 w-auto max-w-[200px] object-contain transition-transform group-hover:scale-105"
             />
           </Link>
@@ -133,12 +133,6 @@ function Footer() {
             {site.tagline || 'सशक्त भारत, सशक्त लोकतंत्र — End-to-end election campaign solutions: from research and strategy to on-ground execution and election-day management.'}
           </p>
           <div className="space-y-1.5 pt-1 text-xs text-slate-300">
-            {site.address && (
-              <div className="flex items-start gap-2">
-                <MapPin size={13} className="text-orange shrink-0 mt-0.5" />
-                <span className="text-slate-300">{site.address}</span>
-              </div>
-            )}
             {site.phone && (
               <div className="flex items-center gap-2">
                 <Phone size={13} className="text-orange shrink-0" />
@@ -149,6 +143,12 @@ function Footer() {
               <div className="flex items-center gap-2">
                 <Mail size={13} className="text-orange shrink-0" />
                 <a href={`mailto:${site.email}`} className="hover:text-orange transition-colors">{site.email}</a>
+              </div>
+            )}
+            {site.address && (
+              <div className="flex items-start gap-2 text-slate-400">
+                <MapPin size={13} className="text-orange shrink-0 mt-0.5" />
+                <span>{site.address}</span>
               </div>
             )}
           </div>
@@ -170,7 +170,7 @@ function Footer() {
 
         {/* Company Column */}
         <div>
-          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">Company</h4>
+          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">{t('company')}</h4>
           <ul className="space-y-2 text-xs">
             {links.map(([to, k]) => (
               <li key={k}>
@@ -184,7 +184,7 @@ function Footer() {
 
         {/* Services Column */}
         <div>
-          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">Services</h4>
+          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">{t('services')}</h4>
           <ul className="space-y-2 text-xs">
             {data?.items?.map((s) => (
               <li key={s._id}>
@@ -198,7 +198,7 @@ function Footer() {
 
         {/* Contact & Legal Column */}
         <div>
-          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">Contact</h4>
+          <h4 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-white">{t('contact')}</h4>
           <div className="space-y-2 text-xs text-slate-300">
             {site.phone && (
               <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-orange transition-colors">
@@ -220,10 +220,10 @@ function Footer() {
             )}
             <div className="pt-2 border-t border-white/10 space-y-1.5">
               <Link to="/privacy-policy" className="block text-slate-400 hover:text-orange transition-colors">
-                Privacy Policy
+                {t('privacyPolicy')}
               </Link>
               <Link to="/terms-and-conditions" className="block text-slate-400 hover:text-orange transition-colors">
-                Terms & Conditions
+                {t('termsConditions')}
               </Link>
             </div>
           </div>
@@ -233,7 +233,7 @@ function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 py-4">
         <div className="container-x flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center sm:text-left">
-          <div>© {new Date().getFullYear()} MatShakti. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} {site.name || 'MatShakti'}. {t('allRightsReserved')}</div>
           <div className="text-[11px] text-slate-400">ECI Regulatory Compliant • Strict NDA Secrecy Protocol</div>
         </div>
       </div>

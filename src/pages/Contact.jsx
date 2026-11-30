@@ -10,9 +10,10 @@ import Honeypot from '../components/forms/Honeypot';
 import { rules } from '../components/forms/rules';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
+import { useLang } from '../utils/i18n';
 import api, { errMsg } from '../services/api';
 
-const QUICK_SUBJECTS = [
+const QUICK_SUBJECTS_EN = [
   'Full Assembly Election Campaign',
   'Constituency Survey & Psephology',
   'Digital War Room & Video Production',
@@ -21,7 +22,16 @@ const QUICK_SUBJECTS = [
   'General Strategic Inquiry'
 ];
 
-const FAQS = [
+const QUICK_SUBJECTS_HI = [
+  'विधानसभा संपूर्ण चुनावी अभियान',
+  'निर्वाचन क्षेत्र सर्वेक्षण व चुनाव विश्लेषण',
+  'डिजिटल वॉर रूम व वीडियो निर्माण',
+  'प्रत्याशी छवि व जनमत परसेप्शन',
+  'पन्ना प्रमुख व कैडर प्रशिक्षण',
+  'सामान्य रणनीतिक परामर्श'
+];
+
+const FAQS_EN = [
   {
     q: 'How strictly is candidate confidentiality maintained?',
     a: 'Confidentiality is our cardinal rule. All communications, voter survey findings, demographic research, and war room telemetry are protected by legally binding bilateral Non-Disclosure Agreements (NDAs). We never disclose client identities or campaign strategies.'
@@ -40,27 +50,51 @@ const FAQS = [
   }
 ];
 
+const FAQS_HI = [
+  {
+    q: 'प्रत्याशी की गोपनीयता किस स्तर पर रखी जाती है?',
+    a: 'गोपनीयता हमारा सर्वोच्च नियम है। सभी संवाद, मतदाता सर्वेक्षण, जनसांख्यिकी डेटा और वॉर रूम रिपोर्ट कानूनी रूप से बाध्यकारी द्विपक्षीय एनडीए (NDA) द्वारा सुरक्षित रहते हैं। हम कभी भी प्रत्याशी की पहचान या रणनीति उजागर नहीं करते।'
+  },
+  {
+    q: 'क्या MatShakti एक ही चुनाव में प्रतिद्वंद्वी प्रत्याशियों के साथ भी काम करता है?',
+    a: 'कदापि नहीं। हम प्रत्येक निर्वाचन क्षेत्र में पूर्ण विशिष्टता (Exclusivity) नीति का पालन करते हैं। किसी विधानसभा या लोकसभा क्षेत्र में एक प्रत्याशी से जुड़ने के बाद हम उस चुनाव में किसी विपक्षी प्रत्याशी के लिए काम नहीं करते।'
+  },
+  {
+    q: 'MatShakti का वॉर रूम ज़मीन पर कितनी जल्दी सक्रिय हो सकता है?',
+    a: 'हमारी त्वरित सर्वेक्षण इकाइयां अनुबंध के 48 से 72 घंटों के भीतर ज़मीन पर तैनात हो जाती हैं। प्राथमिक सर्वेक्षण तुरंत शुरू होता है और 7 से 10 दिनों में पूर्ण-सुसज्जित जिला वॉर रूम सक्रिय हो जाता है।'
+  },
+  {
+    q: 'क्या हम पूर्ण अभियान से पहले केवल प्राथमिक मतदाता सर्वेक्षण करा सकते हैं?',
+    a: 'हाँ। कई राजनीतिक दल व नेता पहले ज़मीनी हकीकत, सत्ता-विरोधी लहर और जीत की संभावनाओं को समझने के लिए हमारा डायग्नोस्टिक बेसलाइन सर्वे कराते हैं, फिर 360° संपूर्ण अभियान पर निर्णय लेते हैं।'
+  }
+];
+
 export default function Contact() {
   const { site } = useSettings();
+  const { lang } = useLang();
+  const isHi = lang === 'hi';
   const toast = useToast();
   const [openFaq, setOpenFaq] = useState(0);
 
+  const subjects = isHi ? QUICK_SUBJECTS_HI : QUICK_SUBJECTS_EN;
+  const faqs = isHi ? FAQS_HI : FAQS_EN;
+
   const { register, handleSubmit, setValue, reset, formState: { errors, isSubmitting } } = useForm({
     defaultValues: {
-      subject: QUICK_SUBJECTS[0]
+      subject: subjects[0]
     }
   });
 
   const submit = async (d) => {
     try { 
       await api.post('/contacts', d); 
-      toast.success('Your confidential inquiry has been logged in our war room. A senior strategist will reach out within 4 hours.'); 
+      toast.success(isHi ? 'आपकी गोपनीय पूछताछ दर्ज कर ली गई है। हमारे वरिष्ठ रणनीतिकार 4 घंटे के भीतर आपसे संपर्क करेंगे।' : 'Your confidential inquiry has been logged in our war room. A senior strategist will reach out within 4 hours.'); 
       reset({
         name: '',
         email: '',
         phone: '',
         organization: '',
-        subject: QUICK_SUBJECTS[0],
+        subject: subjects[0],
         message: ''
       }); 
     }
@@ -77,41 +111,43 @@ export default function Contact() {
     <>
       <Seo 
         page="contact" 
-        title="Contact War Room Command Center | MatShakti"
-        description="Connect directly with MatShakti political campaign strategists, psephologists, and media architects. Strict confidentiality guaranteed under bilateral NDAs."
+        title={isHi ? "संपर्क करें | MatShakti चुनावी वॉर रूम कमांड सेंटर" : "Contact War Room Command Center | MatShakti"}
+        description={isHi ? "MatShakti राजनीतिक रणनीतिकारों और चुनाव विश्लेषकों से सीधे संपर्क करें। द्विपक्षीय एनडीए के तहत 100% गोपनीयता की गारंटी।" : "Connect directly with MatShakti political campaign strategists, psephologists, and media architects. Strict confidentiality guaranteed under bilateral NDAs."}
       />
 
-      {/* Consistent Navy Page Hero */}
+      {/* Page Hero */}
       <PageHero 
-        badge="WAR ROOM DIRECT DESK"
-        title="Connect with Our Campaign Command Center" 
-        text="Initiate a confidential briefing with our senior psephologists, campaign managers, and communications directors. All consultations are protected by strict non-disclosure protocols." 
-        crumbs={[['Contact']]} 
+        badge={isHi ? "वॉर रूम डायरेक्ट डेस्क" : "WAR ROOM DIRECT DESK"}
+        title={isHi ? "हमारे चुनावी कमांड सेंटर से सीधा संपर्क करें" : "Connect with Our Campaign Command Center"} 
+        text={isHi ? "हमारे वरिष्ठ चुनाव विश्लेषकों, अभियान प्रबंधकों और संचार निदेशकों के साथ गोपनीय परामर्श प्रारंभ करें। सभी बातचीत सख्त एनडीए नियमों के तहत सुरक्षित है।" : "Initiate a confidential briefing with our senior psephologists, campaign managers, and communications directors. All consultations are protected by strict non-disclosure protocols."} 
+        crumbs={[[isHi ? 'संपर्क करें' : 'Contact']]} 
       />
 
       {/* Experience & Trust Strip */}
       <PageStatsStrip stats={[
-        { value: '4 Hours', label: 'Average Strategic Response' },
-        { value: '100%', label: 'Confidentiality & NDA Protected' },
-        { value: '24/7', label: 'Active Election War Room' },
-        { value: 'Pan-India', label: 'New Delhi HQ & State Desks' },
+        { value: '4 Hours', label: isHi ? 'औसत रणनीतिक प्रतिक्रिया' : 'Average Strategic Response' },
+        { value: '100%', label: isHi ? 'गोपनीयता व एनडीए संरक्षित' : 'Confidentiality & NDA Protected' },
+        { value: '24/7', label: isHi ? 'सक्रिय चुनावी वॉर रूम' : 'Active Election War Room' },
+        { value: 'Pan-India', label: isHi ? 'नई दिल्ली मुख्यालय व राज्य डेस्क' : 'New Delhi HQ & State Desks' },
       ]} />
 
       {/* Main Section */}
       <Section className="bg-slate-50 !py-14">
         <div className="grid gap-10 lg:grid-cols-12">
           
-          {/* Left Column (5 Cols): Direct Hotlines & Protocols */}
+          {/* Left Column: Direct Hotlines & Protocols */}
           <div className="space-y-6 lg:col-span-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-orange">
-                DIRECT CHANNELS
+                {isHi ? "प्रत्यक्ष संपर्क सूत्र" : "DIRECT CHANNELS"}
               </span>
               <h2 className="mt-1 text-2xl sm:text-3xl font-bold font-heading text-navy">
-                Reach Our Strategic Leadership
+                {isHi ? "रणनीतिक नेतृत्व से संपर्क करें" : "Reach Our Strategic Leadership"}
               </h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Whether planning a Vidhan Sabha battle, Lok Sabha constituency mobilization, or baseline psephology survey, our advisory desk is ready to assist.
+                {isHi 
+                  ? "चाहे आप विधानसभा चुनाव की तैयारी कर रहे हों, लोकसभा निर्वाचन क्षेत्र प्रबंधन या जनमत सर्वेक्षण, हमारा रणनीतिक डेस्क आपकी सहायता के लिए तैयार है।" 
+                  : "Whether planning a Vidhan Sabha battle, Lok Sabha constituency mobilization, or baseline psephology survey, our advisory desk is ready to assist."}
               </p>
             </div>
 
@@ -124,7 +160,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Campaign Hotline & WhatsApp
+                    {isHi ? "अभियान हेल्पलाइन व व्हाट्सएप" : "Campaign Hotline & WhatsApp"}
                   </div>
                   <a 
                     href={`tel:${contactPhone.replace(/\s+/g, '')}`} 
@@ -133,7 +169,7 @@ export default function Contact() {
                     {contactPhone}
                   </a>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                    <Clock size={12} className="text-orange" /> Available 9:00 AM - 9:00 PM IST (24/7 in Active Cycles)
+                    <Clock size={12} className="text-orange" /> {isHi ? "प्रातः 9:00 से रात्रि 9:00 बजे तक (सक्रिय चुनावों में 24/7)" : "Available 9:00 AM - 9:00 PM IST (24/7 in Active Cycles)"}
                   </p>
                 </div>
               </div>
@@ -145,7 +181,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Encrypted Strategic Dispatch
+                    {isHi ? "एन्क्रिप्टेड रणनीतिक ईमेल" : "Encrypted Strategic Dispatch"}
                   </div>
                   <a 
                     href={`mailto:${contactEmail}`} 
@@ -154,89 +190,53 @@ export default function Contact() {
                     {contactEmail}
                   </a>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                    <ShieldCheck size={12} className="text-emerald-600" /> Monitored directly by Managing Partners
+                    <ShieldCheck size={12} className="text-emerald-600" /> {isHi ? "वरिष्ठ साझेदारों द्वारा सीधे मॉनिटर" : "Monitored directly by Managing Partners"}
                   </p>
                 </div>
               </div>
 
-              {/* Office Card */}
+              {/* Physical Headquarters */}
               <div className="card hover:border-orange hover:shadow-md transition duration-300 flex items-start gap-4 p-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-orange/10 text-orange font-bold">
                   <MapPin size={22} />
                 </span>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    National War Room Headquarters
+                    {isHi ? "राष्ट्रीय मुख्यालय व वॉर रूम" : "National Headquarters & War Room"}
                   </div>
-                  <p className="text-sm font-bold text-navy mt-0.5">
+                  <div className="text-sm font-bold font-heading text-navy mt-0.5 leading-snug">
                     {contactAddress}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                    <Lock size={12} className="text-orange" /> {isHi ? "पूर्व अपॉइंटमेंट द्वारा सुरक्षित प्रवेश" : "Strict In-Person Access by Prior Clearance Only"}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Central Delhi Strategy Suite • In-person consultations by prior appointment only
-                  </p>
                 </div>
               </div>
             </div>
-
-            {/* Confidentiality Guarantee Card */}
-            <div className="rounded-2xl border border-orange/20 bg-orange/5 p-5 text-navy">
-              <div className="flex items-center gap-2 font-bold text-orange text-sm mb-1.5">
-                <Lock size={16} /> Strict Confidentiality Protocol
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700">
-                All client engagements, candidate identities, survey polling samples, and strategic roadmaps are safeguarded by mutual Non-Disclosure Agreements (NDAs). Your political plans remain 100% proprietary.
-              </p>
-            </div>
-
-            {/* Regional Desks */}
-            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
-                <Globe2 size={14} className="text-orange" /> Regional Field Desks
-              </h4>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="border-l-2 border-orange pl-2.5">
-                  <span className="font-bold text-navy block">Northern Desk</span>
-                  <span className="text-slate-500">Lucknow & Chandigarh</span>
-                </div>
-                <div className="border-l-2 border-orange pl-2.5">
-                  <span className="font-bold text-navy block">Western Desk</span>
-                  <span className="text-slate-500">Mumbai & Ahmedabad</span>
-                </div>
-                <div className="border-l-2 border-orange pl-2.5">
-                  <span className="font-bold text-navy block">Eastern Desk</span>
-                  <span className="text-slate-500">Patna & Kolkata</span>
-                </div>
-                <div className="border-l-2 border-orange pl-2.5">
-                  <span className="font-bold text-navy block">Central Desk</span>
-                  <span className="text-slate-500">Bhopal & Raipur</span>
-                </div>
-              </div>
-            </div>
-
           </div>
 
-          {/* Right Column (7 Cols): High-Impact Inquiry Form */}
+          {/* Right Column: Confidential Form */}
           <div className="lg:col-span-7">
             <div className="card shadow-md border-slate-200 p-6 sm:p-8">
               <div className="border-b border-slate-200 pb-5 mb-6">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-orange/10 px-3 py-1 text-xs font-bold text-orange">
-                  <Sparkles size={12} /> Confidential Dispatch Form
+                  <Sparkles size={12} /> {isHi ? "गोपनीय प्रेषण फॉर्म" : "Confidential Dispatch Form"}
                 </span>
                 <h3 className="mt-2 text-2xl font-bold font-heading text-navy">
-                  Send a Campaign Inquiry
+                  {isHi ? "चुनावी पूछताछ भेजें" : "Send a Campaign Inquiry"}
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-slate-500">
-                  Please provide details about your election timeline, target constituency, or research requirements.
+                  {isHi ? "कृपया अपने चुनावी समय, लक्षित निर्वाचन क्षेत्र या आवश्यक सेवा का विवरण साझा करें।" : "Please provide details about your election timeline, target constituency, or research requirements."}
                 </p>
               </div>
 
               {/* Quick Subject Selectors */}
               <div className="mb-6">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  Select Primary Interest / Service Need:
+                  {isHi ? "प्राथमिक आवश्यकता / सेवा चुनें:" : "Select Primary Interest / Service Need:"}
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {QUICK_SUBJECTS.map((sub) => (
+                  {subjects.map((sub) => (
                     <button
                       type="button"
                       key={sub}
@@ -253,16 +253,16 @@ export default function Contact() {
                 <Honeypot register={register} />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Full Name *" error={errors.name?.message}>
+                  <Field label={isHi ? "पूरा नाम *" : "Full Name *"} error={errors.name?.message}>
                     <input 
-                      placeholder="e.g. Anand Vikram Singh" 
+                      placeholder={isHi ? "उदा. आनंद विक्रम सिंह" : "e.g. Anand Vikram Singh"} 
                       className="input" 
                       autoComplete="name" 
                       {...register('name', rules.name)} 
                     />
                   </Field>
 
-                  <Field label="Phone / WhatsApp *" error={errors.phone?.message}>
+                  <Field label={isHi ? "फ़ोन / व्हाट्सएप *" : "Phone / WhatsApp *"} error={errors.phone?.message}>
                     <input 
                       placeholder="+91 98765 43210" 
                       className="input" 
@@ -274,7 +274,7 @@ export default function Contact() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Official Email Address *" error={errors.email?.message}>
+                  <Field label={isHi ? "ईमेल पता *" : "Official Email Address *"} error={errors.email?.message}>
                     <input 
                       placeholder="anand@example.com" 
                       className="input" 
@@ -284,31 +284,31 @@ export default function Contact() {
                     />
                   </Field>
 
-                  <Field label="Party / Candidate / Organization" error={errors.organization?.message}>
+                  <Field label={isHi ? "पार्टी / प्रत्याशी / संगठन" : "Party / Candidate / Organization"} error={errors.organization?.message}>
                     <input 
-                      placeholder="e.g. Independent / Political Party / Campaign Core Team" 
+                      placeholder={isHi ? "उदा. निर्दलीय / राजनीतिक दल / कोर टीम" : "e.g. Independent / Political Party / Campaign Core Team"} 
                       className="input" 
                       {...register('organization')} 
                     />
                   </Field>
                 </div>
 
-                <Field label="Inquiry Subject *" error={errors.subject?.message}>
+                <Field label={isHi ? "पूछताछ का विषय *" : "Inquiry Subject *"} error={errors.subject?.message}>
                   <input 
-                    placeholder="e.g. Vidhan Sabha 2024 Campaign Management" 
+                    placeholder={isHi ? "उदा. विधानसभा 2024 अभियान प्रबंधन" : "e.g. Vidhan Sabha 2024 Campaign Management"} 
                     className="input" 
-                    {...register('subject', { required: 'Subject is required' })} 
+                    {...register('subject', { required: isHi ? 'विषय आवश्यक है' : 'Subject is required' })} 
                   />
                 </Field>
 
-                <Field label="Constituency Details & Strategic Briefing *" error={errors.message?.message}>
+                <Field label={isHi ? "निर्वाचन क्षेत्र विवरण व रणनीतिक आवश्यकताएं *" : "Constituency Details & Strategic Briefing *"} error={errors.message?.message}>
                   <textarea 
                     rows={5} 
-                    placeholder="Please include state, target constituency name/tier, current ground challenges, survey scope, or proposed election timeline..." 
+                    placeholder={isHi ? "कृपया राज्य, लक्षित सीट का नाम, वर्तमान ज़मीनी चुनौतियां, सर्वेक्षण का दायरा या आगामी चुनाव का समय बताएं..." : "Please include state, target constituency name/tier, current ground challenges, survey scope, or proposed election timeline..."} 
                     className="input resize-none" 
                     {...register('message', { 
-                      required: 'Message is required', 
-                      minLength: { value: 10, message: 'Please write at least 10 characters' } 
+                      required: isHi ? 'विवरण आवश्यक है' : 'Message is required', 
+                      minLength: { value: 10, message: isHi ? 'कृपया कम से कम 10 अक्षर लिखें' : 'Please write at least 10 characters' } 
                     })} 
                   />
                 </Field>
@@ -316,7 +316,7 @@ export default function Contact() {
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-start gap-2.5 text-xs text-slate-500">
                   <ShieldCheck size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                   <span>
-                    Your inquiry is strictly confidential. Under no circumstances is campaign information disclosed or shared with any third party.
+                    {isHi ? "आपकी पूछताछ पूर्णतः गोपनीय है। किसी भी परिस्थिति में चुनावी जानकारी किसी तीसरे पक्ष के साथ साझा नहीं की जाती।" : "Your inquiry is strictly confidential. Under no circumstances is campaign information disclosed or shared with any third party."}
                   </span>
                 </div>
 
@@ -327,7 +327,7 @@ export default function Contact() {
                     disabled={isSubmitting}
                   >
                     <Send size={18} />
-                    {isSubmitting ? 'Transmitting to Command Center…' : 'Submit Confidential Inquiry'}
+                    {isSubmitting ? (isHi ? 'कमांड सेंटर को भेजा जा रहा है…' : 'Transmitting to Command Center…') : (isHi ? 'गोपनीय पूछताछ भेजें' : 'Submit Confidential Inquiry')}
                   </button>
                 </div>
               </form>
@@ -338,47 +338,42 @@ export default function Contact() {
       </Section>
 
       {/* Frequently Asked Questions Section */}
-      <Section className="bg-white border-t border-slate-200">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-orange">
-              WAR ROOM PROTOCOL FAQ
-            </span>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-bold font-heading text-navy">
-              Frequently Addressed Inquiries
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Key operational policies regarding confidentiality, exclusivity, and ground deployments.
-            </p>
-          </div>
+      <Section className="bg-white !py-14 border-t border-slate-200">
+        <Reveal className="max-w-2xl mx-auto text-center mb-10">
+          <span className="text-xs font-bold uppercase tracking-wider text-orange">
+            {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "TRANSPARENCY & PROTOCOL"}
+          </span>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold font-heading text-navy">
+            {isHi ? "सख्त एनडीए व चुनावी साझेदारी नियम" : "Confidentiality & Operational FAQs"}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            {isHi ? "प्रत्याशियों और दलों के साथ हमारे काम करने के नैतिक और कानूनी नियम।" : "Direct answers regarding our bilateral secrecy norms, exclusivity, and ground deployments."}
+          </p>
+        </Reveal>
 
-          <div className="space-y-3">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div 
-                  key={idx} 
-                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm transition"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="flex w-full items-center justify-between p-5 text-left font-bold text-navy hover:text-orange transition-colors"
-                  >
-                    <span className="text-base font-heading">{faq.q}</span>
-                    <span className="ml-4 shrink-0 rounded-full bg-slate-100 p-1 text-slate-600">
-                      {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-slate-100 px-5 pb-5 pt-3 text-sm leading-relaxed text-slate-600 bg-slate-50/50">
-                      {faq.a}
-                    </div>
-                  )}
+        <div className="max-w-3xl mx-auto space-y-3">
+          {faqs.map((faq, idx) => (
+            <div 
+              key={idx} 
+              className="card border-slate-200 overflow-hidden p-0 transition-all"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-heading font-bold text-navy hover:text-orange transition-colors"
+              >
+                <span className="text-sm sm:text-base">{faq.q}</span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600">
+                  {openFaq === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </span>
+              </button>
+              {openFaq === idx && (
+                <div className="px-4 pb-5 sm:px-5 sm:pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 bg-slate-50/50">
+                  {faq.a}
                 </div>
-              );
-            })}
-          </div>
+              )}
+            </div>
+          ))}
         </div>
       </Section>
     </>

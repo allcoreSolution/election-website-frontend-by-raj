@@ -23,65 +23,65 @@ import { useSettings } from '../context/SettingsContext';
 import { useLang } from '../utils/i18n';
 import useFetch from '../hooks/useFetch';
 
-const why = [
-  {
-    icon: ShieldCheck,
-    title: 'Constituency Intelligence',
-    desc: 'Booth-level demographic mapping, voter sentiment tracking, and anti-incumbency audits.',
-    badge: 'Data First'
-  },
-  {
-    icon: Compass,
-    title: 'Hyper-Local Ground Cadre',
-    desc: 'Panna Pramukh network mobilization with daily GPS-verified door-to-door coverage.',
-    badge: 'On-Ground'
-  },
-  {
-    icon: Zap,
-    title: 'Digital Perception War Room',
-    desc: 'Localized WhatsApp broadcast networks, regional viral video units, and crisis response.',
-    badge: '24/7 Digital'
-  },
-  {
-    icon: Layers,
-    title: 'Election-Day GOTV Engine',
-    desc: 'Hour-by-hour turnout tracking, voter slip reach, and booth defense till 6:00 PM.',
-    badge: 'Polling Day'
-  },
-];
-
-const process = [
-  { step: '01', title: 'Recon & Survey', desc: 'Demographic audit and mood index across every booth.' },
-  { step: '02', title: 'Narrative Strategy', desc: 'Candidate positioning, local manifesto, and vulnerability mapping.' },
-  { step: '03', title: 'Cadre Deployment', desc: 'Booth managers, volunteer grids, and verified communication trees.' },
-  { step: '04', title: 'Digital Blitzkrieg', desc: 'Micro-targeted regional video assets and WhatsApp outreach.' },
-  { step: '05', title: 'Polling Day GOTV', desc: 'Real-time voting turnout synchronization and voter mobilization.' }
-];
-
-const tickerCapabilities = [
-  '🗳️ Lok Sabha & Parliamentary Strategy',
-  '🏛️ Vidhan Sabha Assembly Campaigns',
-  '📊 Demographic & Public Opinion Analytics',
-  '🏙️ Municipal & Urban Civic Polls',
-  '⚡ Candidate Persona & Perception Warfare',
-  '🎯 Panna Pramukh & Cadre Mobilization',
-  '🛡️ Polling-Day GOTV & Booth Defense',
-  '📡 Real-Time Voter Pulse & Telemetry'
-];
-
 export default function Home() {
   const { home, site } = useSettings();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const services = useFetch('/services?limit=12');
   const projects = useFetch('/projects?limit=3');
   const tests = useFetch('/testimonials?limit=3');
 
-  const rawStats = (home.stats || '').split('\n').map((l) => l.split('|')).filter((x) => x[0] && x[1]);
+  const tickerCapabilities = [
+    t('ticker1'),
+    t('ticker2'),
+    t('ticker3'),
+    t('ticker4'),
+    t('ticker5'),
+    t('ticker6'),
+    t('ticker7'),
+    t('ticker8')
+  ];
+
+  const why = [
+    {
+      icon: ShieldCheck,
+      title: t('p1Title'),
+      desc: t('p1Desc'),
+      badge: t('p1Badge')
+    },
+    {
+      icon: Compass,
+      title: t('p2Title'),
+      desc: t('p2Desc'),
+      badge: t('p2Badge')
+    },
+    {
+      icon: Zap,
+      title: t('p3Title'),
+      desc: t('p3Desc'),
+      badge: t('p3Badge')
+    },
+    {
+      icon: Layers,
+      title: t('p4Title'),
+      desc: t('p4Desc'),
+      badge: t('p4Badge')
+    },
+  ];
+
+  const process = [
+    { step: '01', title: t('step1Title'), desc: t('step1Desc') },
+    { step: '02', title: t('step2Title'), desc: t('step2Desc') },
+    { step: '03', title: t('step3Title'), desc: t('step3Desc') },
+    { step: '04', title: t('step4Title'), desc: t('step4Desc') },
+    { step: '05', title: t('step5Title'), desc: t('step5Desc') }
+  ];
+
+  const rawStats = (home?.stats || '').split('\n').map((l) => l.split('|')).filter((x) => x[0] && x[1]);
   const stats = rawStats.length > 0 ? rawStats : [
-    ['Campaigns Managed', '180+'],
-    ['Voters Reached', '45M+'],
-    ['Booth Win Accuracy', '94.8%'],
-    ['States & UTs Covered', '14+']
+    [t('statCampaigns'), '180+'],
+    [t('statVoters'), '45M+'],
+    [t('statAccuracy'), '94.8%'],
+    [t('statStates'), '14+']
   ];
 
   const displayedProjects = projects.data?.items || [];
@@ -113,7 +113,7 @@ export default function Home() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-orange" />
                 </span>
-                SERVICES
+                {t('servicesBadge')}
               </span>
             </div>
 
@@ -141,7 +141,7 @@ export default function Home() {
         <div className="container-x relative flex-1 flex items-center py-4 sm:py-6 lg:py-6">
           <div className="grid items-center gap-6 lg:gap-8 lg:grid-cols-12 w-full my-auto">
             
-            {/* Left Content (Enlarged and Prominent as Requested) */}
+            {/* Left Content (Enlarged and Prominent) */}
             <div className="lg:col-span-7">
               <Reveal>
                 {/* Live Pill */}
@@ -150,20 +150,26 @@ export default function Home() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-orange" />
                   </span>
-                  <span>ELECTION CAMPAIGN WAR ROOM</span>
+                  <span>{t('heroBadge')}</span>
                 </div>
 
-                {/* Main Heading (Bigger, Bold & High Impact) */}
+                {/* Main Heading */}
                 <h1 className="mt-3.5 sm:mt-4 text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] xl:text-[66px] font-extrabold tracking-tight leading-[1.08] !text-white">
-                  Campaigns Built on Data.{' '}
-                  <span className="block mt-1 sm:mt-1.5 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
-                    Won on the Ground.
-                  </span>
+                  {home?.heroTitle ? (
+                    home.heroTitle
+                  ) : (
+                    <>
+                      {t('heroTitlePart1')}{' '}
+                      <span className="block mt-1 sm:mt-1.5 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
+                        {t('heroTitlePart2')}
+                      </span>
+                    </>
+                  )}
                 </h1>
 
                 {/* Subtitle */}
                 <p className="mt-3.5 sm:mt-4 max-w-xl text-base sm:text-lg lg:text-[18.5px] text-slate-200 leading-relaxed font-normal">
-                  End-to-end election management: voter research, demographic insights, digital perception, and real-time war room execution.
+                  {home?.heroText || t('heroSub')}
                 </p>
 
                 {/* CTA Buttons */}
@@ -172,14 +178,14 @@ export default function Home() {
                     to="/book-consultation" 
                     className="btn btn-primary shadow-lg shadow-orange/30 px-6 sm:px-8 py-3 sm:py-3.5 font-bold text-sm sm:text-base tracking-wide"
                   >
-                    <span>Book Strategy Consultation</span>
+                    <span>{t('heroCtaPrimary')}</span>
                     <ArrowRight size={17} />
                   </Link>
                   <Link 
                     to="/services" 
                     className="btn btn-outline px-6 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold"
                   >
-                    Explore Services
+                    {t('heroCtaSecondary')}
                   </Link>
                 </div>
 
@@ -187,21 +193,21 @@ export default function Home() {
                 <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3 border-t border-white/10 pt-3.5 sm:pt-4 text-xs sm:text-sm text-slate-300">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-slate-300 backdrop-blur-sm">
                     <CheckCircle2 size={14} className="text-emerald-400" />
-                    <span>100% Strict NDA Secrecy</span>
+                    <span>{t('ndaBadge')}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-slate-300 backdrop-blur-sm">
                     <CheckCircle2 size={14} className="text-emerald-400" />
-                    <span>ECI Compliant</span>
+                    <span>{t('eciBadge')}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-slate-300 backdrop-blur-sm">
                     <CheckCircle2 size={14} className="text-emerald-400" />
-                    <span>24/7 Strategic War Room Desk</span>
+                    <span>{t('warroomBadge')}</span>
                   </span>
                 </div>
               </Reveal>
             </div>
 
-            {/* Right Visual: War Room Command Center Card (Shifted inward towards center) */}
+            {/* Right Visual: War Room Command Center Card */}
             <div className="lg:col-span-5 flex justify-center lg:justify-start lg:-ml-1 xl:-ml-3">
               <Reveal delay={0.15} className="w-full">
                 <div className="relative mx-auto lg:mx-0 w-full max-w-[440px] xl:max-w-[460px]">
@@ -209,7 +215,7 @@ export default function Home() {
                   {/* Floating Top Badge */}
                   <div className="absolute -top-3.5 -right-2 z-20 hidden sm:flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy/95 px-3 py-1.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md">
                     <Award size={15} className="text-orange" />
-                    <span>94.8% Seat Win Rate</span>
+                    <span>{t('seatWinRate')}</span>
                   </div>
 
                   {/* Main Glassmorphism Command Center Card */}
@@ -220,12 +226,12 @@ export default function Home() {
                       <div className="flex items-center gap-2">
                         <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
                         <div>
-                          <div className="text-xs font-bold tracking-wider text-slate-200">WAR ROOM INTELLIGENCE</div>
-                          <div className="text-[10px] text-slate-400">TELEMETRY: CONSTITUENCY #104</div>
+                          <div className="text-xs font-bold tracking-wider text-slate-200">{t('warRoomIntel')}</div>
+                          <div className="text-[10px] text-slate-400">{t('telemetryConst')}</div>
                         </div>
                       </div>
                       <span className="rounded-md border border-orange/40 bg-orange/20 px-2 py-0.5 text-[10px] font-semibold text-orange">
-                        LIVE PULSE
+                        {t('livePulse')}
                       </span>
                     </div>
 
@@ -233,12 +239,12 @@ export default function Home() {
                     <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                       <div className="rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="flex items-center justify-between text-xs text-slate-400">
-                          <span>Voter Sentiment</span>
+                          <span>{t('voterSentiment')}</span>
                           <TrendingUp size={13} className="text-emerald-400" />
                         </div>
                         <div className="mt-1 flex items-baseline gap-1.5">
                           <span className="text-xl font-extrabold text-white">+14.2%</span>
-                          <span className="text-[10px] font-semibold text-emerald-400">▲ Swing</span>
+                          <span className="text-[10px] font-semibold text-emerald-400">▲ {t('swing')}</span>
                         </div>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                           <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-orange to-emerald-400" />
@@ -247,7 +253,7 @@ export default function Home() {
 
                       <div className="rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="flex items-center justify-between text-xs text-slate-400">
-                          <span>Booth Cadre</span>
+                          <span>{t('boothCadre')}</span>
                           <Users size={13} className="text-orange" />
                         </div>
                         <div className="mt-1 flex items-baseline gap-1.5">
@@ -263,21 +269,21 @@ export default function Home() {
                     {/* Condensed Live Operations Feed */}
                     <div className="mt-3.5 rounded-xl border border-white/10 bg-black/25 p-3">
                       <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                        <span>Real-Time Ground Log</span>
+                        <span>{t('groundLog')}</span>
                         <Radio size={11} className="text-red-400 animate-pulse" />
                       </div>
                       <div className="mt-2 space-y-1.5 text-xs">
                         <div className="flex items-start gap-2 text-slate-300">
                           <span className="mt-0.5 text-emerald-400">●</span>
-                          <span><strong>Booth #142:</strong> Door-to-door Wave 3 done (412 families).</span>
+                          <span>{t('log1')}</span>
                         </div>
                         <div className="flex items-start gap-2 text-slate-300">
                           <span className="mt-0.5 text-orange">●</span>
-                          <span><strong>Digital Cell:</strong> Viral youth video reached 140K+ views.</span>
+                          <span>{t('log2')}</span>
                         </div>
                         <div className="flex items-start gap-2 text-slate-300">
                           <span className="mt-0.5 text-blue-400">●</span>
-                          <span><strong>Field Track:</strong> Undecided voters shifted +8.6% post-rally.</span>
+                          <span>{t('log3')}</span>
                         </div>
                       </div>
                     </div>
@@ -286,10 +292,10 @@ export default function Home() {
                     <div className="mt-3.5 flex items-center justify-between rounded-xl bg-orange/15 px-3 py-2 border border-orange/20">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-orange">
                         <Zap size={14} />
-                        <span>24/7 Strategy Desk</span>
+                        <span>{t('strategyDesk')}</span>
                       </div>
                       <Link to="/contact" className="text-xs font-bold text-white hover:underline flex items-center gap-1">
-                        Connect <ChevronRight size={13} />
+                        {t('connect')} <ChevronRight size={13} />
                       </Link>
                     </div>
 
@@ -298,7 +304,7 @@ export default function Home() {
                   {/* Floating Bottom Badge */}
                   <div className="absolute -bottom-3.5 -left-2 z-20 hidden sm:flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#071936] px-3 py-1.5 text-xs font-semibold text-white shadow-xl">
                     <Target size={14} className="text-emerald-400" />
-                    <span>GOTV Precision Engine</span>
+                    <span>{t('gotvEngine')}</span>
                   </div>
 
                 </div>
@@ -309,7 +315,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Experience & Trust Stats Strip (Shown on scroll below hero fold) */}
+      {/* Experience & Trust Stats Strip */}
       <div className="relative bg-[#020712] border-b border-white/10 py-10 sm:py-12">
         <div className="container-x">
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
@@ -337,13 +343,13 @@ export default function Home() {
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <Reveal>
             <span className="text-xs font-bold uppercase tracking-wider text-orange">
-              THE 360° CAMPAIGN ENGINE
+              {t('pillarsBadge')}
             </span>
             <h2 className="mt-2 text-2xl md:text-3xl font-extrabold font-heading text-navy">
-              One Integrated Partner. Total Electoral Command.
+              {home?.introTitle || t('pillarsTitle')}
             </h2>
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-              Traditional campaigns fail in silos. MatShakti integrates survey research, field cadre mobilization, and digital media into one disciplined command structure.
+              {home?.introText || t('pillarsDesc')}
             </p>
 
             <div className="mt-5 space-y-3">
@@ -352,8 +358,8 @@ export default function Home() {
                   <BarChart3 size={17} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold font-heading text-navy">Data & Micro-Targeting</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Booth-wise caste matrix, voter sentiment tracking, and swing-seat targeting.</p>
+                  <h4 className="text-sm font-bold font-heading text-navy">{t('p1Title')}</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">{t('p1Desc')}</p>
                 </div>
               </div>
 
@@ -362,8 +368,8 @@ export default function Home() {
                   <Users size={17} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold font-heading text-navy">Ground Network & Cadre</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Daily verified door-to-door outreach, influencer meetings, and voter slip delivery.</p>
+                  <h4 className="text-sm font-bold font-heading text-navy">{t('p2Title')}</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">{t('p2Desc')}</p>
                 </div>
               </div>
 
@@ -372,15 +378,15 @@ export default function Home() {
                   <Zap size={17} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold font-heading text-navy">Perception & Digital Warfare</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">High-impact short-form video, targeted WhatsApp broadcasting, and crisis rebuttals.</p>
+                  <h4 className="text-sm font-bold font-heading text-navy">{t('p3Title')}</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">{t('p3Desc')}</p>
                 </div>
               </div>
             </div>
 
             <div className="mt-6">
               <Link to="/about" className="btn btn-navy">
-                Learn About Our Methodology <ArrowRight size={15} />
+                {t('learnMethodology')} <ArrowRight size={15} />
               </Link>
             </div>
           </Reveal>
@@ -391,40 +397,40 @@ export default function Home() {
               
               <div className="relative">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-orange">Why Elections Are Won Here</span>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white">Full Cycle</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-orange">{t('whyElectionsWon')}</span>
+                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white">{t('fullCycle')}</span>
                 </div>
 
                 <div className="mt-5 space-y-4">
                   <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
                     <div className="flex items-center justify-between font-semibold text-sm">
-                      <span>Constituency Mapping</span>
-                      <span className="text-xs text-orange font-bold">100% Granular</span>
+                      <span>{t('constMapping')}</span>
+                      <span className="text-xs text-orange font-bold">{t('constMappingBadge')}</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">Voters engaged on local grievances, scheme impact, and grassroots community leaders.</p>
+                    <p className="mt-1 text-xs text-slate-300">{t('constMappingDesc')}</p>
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
                     <div className="flex items-center justify-between font-semibold text-sm">
-                      <span>Candidate Positioning</span>
-                      <span className="text-xs text-emerald-400 font-bold">Leader Persona</span>
+                      <span>{t('candidatePos')}</span>
+                      <span className="text-xs text-emerald-400 font-bold">{t('candidatePosBadge')}</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">Targeted speeches, public padayatras, and localized constituency manifestos.</p>
+                    <p className="mt-1 text-xs text-slate-300">{t('candidatePosDesc')}</p>
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
                     <div className="flex items-center justify-between font-semibold text-sm">
-                      <span>Polling Day GOTV</span>
-                      <span className="text-xs text-amber-300 font-bold">Max Vote Cast</span>
+                      <span>{t('pollingGotv')}</span>
+                      <span className="text-xs text-amber-300 font-bold">{t('pollingGotvBadge')}</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">Live booth agent tracking ensuring every committed voter casts their ballot.</p>
+                    <p className="mt-1 text-xs text-slate-300">{t('pollingGotvDesc')}</p>
                   </div>
                 </div>
 
                 <div className="mt-6 rounded-xl bg-orange/20 border border-orange/30 p-3.5 text-center">
-                  <div className="text-xs sm:text-sm font-bold text-white">Ready to secure your constituency?</div>
+                  <div className="text-xs sm:text-sm font-bold text-white">{t('readyToSecure')}</div>
                   <Link to="/book-consultation" className="mt-2.5 btn btn-primary py-2 px-4 text-xs font-bold">
-                    Schedule Confidential Briefing <ChevronRight size={13} />
+                    {t('scheduleBriefing')} <ChevronRight size={13} />
                   </Link>
                 </div>
               </div>
@@ -437,10 +443,10 @@ export default function Home() {
       <Section className="bg-slate-50 !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            360° Campaign Services
+            {t('servicesTitle')}
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            Twelve specialized verticals working in sync to deliver winning mandates.
+            {t('servicesSub')}
           </p>
         </Reveal>
 
@@ -453,7 +459,7 @@ export default function Home() {
         </div>
         <div className="mt-10 text-center">
           <Link to="/services" className="btn btn-primary px-8 py-3.5 text-sm font-bold">
-            View All 12 Campaign Services <ArrowRight size={16} />
+            {t('viewAllServices')} <ArrowRight size={16} />
           </Link>
         </div>
       </Section>
@@ -462,10 +468,10 @@ export default function Home() {
       <Section className="bg-white !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            Why Candidates Choose MatShakti
+            {t('whyChooseTitle')}
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            We deploy battle-tested campaign managers directly into your election war room.
+            {t('whyChooseSub')}
           </p>
         </Reveal>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -485,7 +491,7 @@ export default function Home() {
                   <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-orange">
-                  <span>Methodology ready</span>
+                  <span>{t('methodologyReady')}</span>
                   <ChevronRight size={13} />
                 </div>
               </div>
@@ -498,10 +504,10 @@ export default function Home() {
       <Section className="bg-slate-50 !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            5-Stage Electoral War Plan
+            {t('roadmapTitle')}
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            A disciplined timeline from initial reconnaissance to counting-day victory.
+            {t('roadmapSub')}
           </p>
         </Reveal>
         <div className="grid gap-4 md:grid-cols-5">
@@ -513,13 +519,13 @@ export default function Home() {
                     <span className="grid h-8 w-8 place-items-center rounded-lg bg-navy font-heading text-xs font-extrabold text-orange">
                       {step}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400">PHASE {i + 1}</span>
+                    <span className="text-[10px] font-bold text-slate-400">{t('phase')} {i + 1}</span>
                   </div>
                   <h3 className="text-sm font-bold font-heading text-navy">{title}</h3>
                   <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{desc}</p>
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-100 text-[10px] font-medium text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 size={12} /> Execution Ready
+                  <CheckCircle2 size={12} /> {t('executionReady')}
                 </div>
               </div>
             </Reveal>
@@ -531,10 +537,10 @@ export default function Home() {
       <Section className="bg-white !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            Battleground Victories & Case Studies
+            {t('victoriesTitle')}
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            Proven results delivered in high-stakes Parliamentary and Assembly elections.
+            {t('victoriesSub')}
           </p>
         </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
@@ -566,21 +572,21 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-orange">
-                  <span>View Case Study</span>
+                  <span>{t('viewCaseStudy')}</span>
                   <ArrowRight size={14} className="transition group-hover:translate-x-1" />
                 </div>
               </Link>
             ))
           ) : (
             <div className="col-span-3 text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-              <p className="text-sm text-slate-500">Case studies will appear here once published.</p>
+              <p className="text-sm text-slate-500">{t('noProjects')}</p>
             </div>
           )}
         </div>
         {displayedProjects.length > 0 && (
           <div className="mt-8 text-center">
             <Link to="/our-work" className="btn btn-navy">
-              View All Case Studies <ArrowRight size={15} />
+              {t('viewAllProjects')} <ArrowRight size={15} />
             </Link>
           </div>
         )}
@@ -590,10 +596,10 @@ export default function Home() {
       <Section className="bg-slate-50 !py-14 border-t border-slate-200">
         <Reveal className="mb-10 max-w-2xl mx-auto text-center">
           <h2 className="text-3xl font-bold font-heading text-navy md:text-4xl">
-            Trusted by Political Leaders & Campaign Chiefs
+            {t('testimonialsTitle')}
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            Direct feedback from candidates and state campaign directors who partnered with our war rooms.
+            {t('testimonialsSub')}
           </p>
         </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
@@ -607,7 +613,7 @@ export default function Home() {
                     <Quote className="text-orange/60" size={26} />
                     {x.sample && (
                       <span className="rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                        Sample Endorsement
+                        {t('sampleEndorsement')}
                       </span>
                     )}
                   </div>
@@ -623,7 +629,7 @@ export default function Home() {
             ))
           ) : (
             <div className="col-span-3 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200">
-              <p className="text-sm text-slate-500">Verified endorsements will appear here.</p>
+              <p className="text-sm text-slate-500">{t('verifiedEndorsements')}</p>
             </div>
           )}
         </div>
@@ -634,18 +640,18 @@ export default function Home() {
         <div className="rounded-2xl bg-navy p-8 md:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-orange/20 px-3 py-1 text-xs font-bold text-orange">
-              🔴 CONFIDENTIAL WAR ROOM BRIEFING
+              🔴 {t('briefingBadge')}
             </span>
             <h2 className="mt-2.5 text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-white">
-              Preparing for an Upcoming Election?
+              {t('briefingTitle')}
             </h2>
             <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-              Connect with our strategy desk with your constituency details for a confidential 30-minute preliminary assessment.
+              {t('briefingSub')}
             </p>
             <div className="mt-3.5 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-              <span>✓ Non-Disclosure Agreement (NDA)</span>
-              <span>✓ Zero Data Leakage</span>
-              <span>✓ Rapid Ground Deployment</span>
+              <span>✓ {t('strictNDA')}</span>
+              <span>✓ {t('zeroDataLeakage')}</span>
+              <span>✓ {t('rapidGround')}</span>
             </div>
           </div>
 
@@ -654,13 +660,13 @@ export default function Home() {
               to="/book-consultation" 
               className="btn btn-primary text-center text-sm py-3 px-6 font-bold"
             >
-              Book War Room Consultation
+              {t('briefingCta')}
             </Link>
             <a 
-              href={`tel:${site.phone || '+91 98765 43210'}`} 
+              href={`tel:${site?.phone || '+91 98765 43210'}`} 
               className="btn btn-outline text-center text-xs py-2.5 px-4 font-semibold flex items-center justify-center gap-2"
             >
-              <PhoneCall size={14} /> Direct Hotline: {site.phone || '+91 98765 43210'}
+              <PhoneCall size={14} /> {t('directHotline')}: {site?.phone || '+91 98765 43210'}
             </a>
           </div>
         </div>
