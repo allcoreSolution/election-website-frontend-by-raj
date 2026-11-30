@@ -16,15 +16,14 @@ import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../com
 import useFetch from '../hooks/useFetch';
 import { assetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
-import { fallbackProjects } from '../data/fallbackProjects';
 
 export default function OurWork() {
   const { site } = useSettings();
   const { data, loading } = useFetch('/projects?limit=50');
   const [cat, setCat] = useState('All');
 
-  // Use API items or fallback
-  const items = data?.items?.length > 0 ? data.items : fallbackProjects;
+  // Use API items
+  const items = data?.items || [];
   
   // Extract categories
   const categories = ['All', ...new Set(items.map((p) => p.category))];
@@ -87,80 +86,86 @@ export default function OurWork() {
             </div>
 
             {/* Case Studies Grid */}
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {shown.map((p) => {
-                const coverImg = p.cover ? assetUrl(p.cover) : 'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1200&q=80';
+            {shown.length > 0 ? (
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((p) => {
+                  const coverImg = p.cover ? assetUrl(p.cover) : 'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1200&q=80';
 
-                return (
-                  <Reveal key={p._id || p.slug}>
-                    <Link
-                      to={`/our-work/${p.slug}`}
-                      className="card group flex h-full flex-col justify-between overflow-hidden !p-0 border-slate-200/90 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-orange hover:shadow-xl hover:shadow-orange/10"
-                    >
-                      {/* Real Image Header */}
-                      <div className="relative h-56 w-full overflow-hidden bg-slate-100">
-                        <img
-                          src={coverImg}
-                          alt={p.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                        
-                        {/* Top Badges */}
-                        <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
-                          <span className="rounded-full bg-navy/90 px-3 py-1 text-[11px] font-bold text-orange uppercase tracking-wider backdrop-blur-md border border-white/10 shadow-sm">
-                            {p.category}
-                          </span>
-                          {p.year && (
-                            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                              {p.year}
+                  return (
+                    <Reveal key={p._id || p.slug}>
+                      <Link
+                        to={`/our-work/${p.slug}`}
+                        className="card group flex h-full flex-col justify-between overflow-hidden !p-0 border-slate-200/90 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-orange hover:shadow-xl hover:shadow-orange/10"
+                      >
+                        {/* Real Image Header */}
+                        <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+                          <img
+                            src={coverImg}
+                            alt={p.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                          
+                          {/* Top Badges */}
+                          <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+                            <span className="rounded-full bg-navy/90 px-3 py-1 text-[11px] font-bold text-orange uppercase tracking-wider backdrop-blur-md border border-white/10 shadow-sm">
+                              {p.category}
                             </span>
-                          )}
-                        </div>
-
-                        {/* Metric Badge */}
-                        {p.metric && (
-                          <div className="absolute bottom-3.5 right-3.5">
-                            <span className="rounded-xl bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-lg flex items-center gap-1">
-                              <TrendingUp size={13} /> {p.metric}
-                            </span>
+                            {p.year && (
+                              <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                                {p.year}
+                              </span>
+                            )}
                           </div>
-                        )}
-                      </div>
 
-                      {/* Content Body */}
-                      <div className="flex flex-1 flex-col justify-between p-6">
-                        <div>
-                          {p.client && (
-                            <div className="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1.5">
-                              <MapPin size={12} className="text-orange" />
-                              <span className="truncate">{p.client}</span>
+                          {/* Metric Badge */}
+                          {p.metric && (
+                            <div className="absolute bottom-3.5 right-3.5">
+                              <span className="rounded-xl bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-lg flex items-center gap-1">
+                                <TrendingUp size={13} /> {p.metric}
+                              </span>
                             </div>
                           )}
-
-                          <h3 className="text-xl font-bold text-navy group-hover:text-orange transition-colors leading-snug">
-                            {p.title}
-                          </h3>
-
-                          <p className="mt-3 text-xs text-muted leading-relaxed line-clamp-3">
-                            {p.summary}
-                          </p>
                         </div>
 
-                        {/* Bottom Link Action */}
-                        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange">
-                          <span>Inspect Strategy & Results</span>
-                          <span className="grid h-7 w-7 place-items-center rounded-full bg-orange/10 transition group-hover:bg-orange group-hover:text-white">
-                            <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
-                          </span>
+                        {/* Content Body */}
+                        <div className="flex flex-1 flex-col justify-between p-6">
+                          <div>
+                            {p.client && (
+                              <div className="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1.5">
+                                <MapPin size={12} className="text-orange" />
+                                <span className="truncate">{p.client}</span>
+                              </div>
+                            )}
+
+                            <h3 className="text-xl font-bold text-navy group-hover:text-orange transition-colors leading-snug">
+                              {p.title}
+                            </h3>
+
+                            <p className="mt-3 text-xs text-muted leading-relaxed line-clamp-3">
+                              {p.summary}
+                            </p>
+                          </div>
+
+                          {/* Bottom Link Action */}
+                          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange">
+                            <span>Inspect Strategy & Results</span>
+                            <span className="grid h-7 w-7 place-items-center rounded-full bg-orange/10 transition group-hover:bg-orange group-hover:text-white">
+                              <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </Link>
-                  </Reveal>
-                );
-              })}
-            </div>
+                      </Link>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="max-w-md mx-auto text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-8">
+                <p className="text-sm font-medium text-slate-500">No case studies found in this category.</p>
+              </div>
+            )}
           </>
         )}
       </Section>
@@ -214,7 +219,7 @@ export default function OurWork() {
                 Want Similar Results in Your Constituency?
               </h2>
               <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
-                Connect directly with our strategy directors to review how these case studies map to your constituency's caste dynamics and voter demographics.
+                Connect directly with our strategy directors to review how these case studies map to your constituency's voter demographics and local priorities.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

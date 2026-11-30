@@ -16,14 +16,13 @@ import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../com
 import useFetch from '../hooks/useFetch';
 import { assetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
-import { fallbackTeam } from '../data/fallbackTeam';
 
 export default function Team() {
   const { site } = useSettings();
   const { data, loading } = useFetch('/team?limit=100');
   const [filter, setFilter] = useState('all');
 
-  const items = data?.items?.length > 0 ? data.items : fallbackTeam;
+  const items = data?.items || [];
 
   // Split into leadership and vertical directors
   const leadership = items.filter((m) => m.leadership);
@@ -110,74 +109,80 @@ export default function Team() {
             </div>
 
             {/* Team Grid */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {displayedItems.map((m) => {
-                const photoUrl = m.photo ? assetUrl(m.photo) : null;
+            {displayedItems.length > 0 ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {displayedItems.map((m) => {
+                  const photoUrl = m.photo ? assetUrl(m.photo) : null;
 
-                return (
-                  <Reveal key={m._id || m.name}>
-                    <div className="card group flex h-full flex-col justify-between overflow-hidden !p-0 border-slate-200/90 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-orange hover:shadow-xl hover:shadow-orange/10">
-                      
-                      {/* Portrait Image Header */}
-                      <div className="relative h-64 w-full overflow-hidden bg-slate-100">
-                        {photoUrl ? (
-                          <img
-                            src={photoUrl}
-                            alt={m.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="grid h-full w-full place-items-center bg-gradient-to-br from-navy to-[#18396d] font-heading text-4xl font-extrabold text-white">
-                            {m.name[0]}
-                          </div>
-                        )}
+                  return (
+                    <Reveal key={m._id || m.name}>
+                      <div className="card group flex h-full flex-col justify-between overflow-hidden !p-0 border-slate-200/90 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-orange hover:shadow-xl hover:shadow-orange/10">
                         
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                        
-                        {/* Top Badge */}
-                        <div className="absolute top-3 left-3">
-                          {m.leadership ? (
-                            <span className="rounded-full bg-orange px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md">
-                              ADVISORY BOARD
-                            </span>
+                        {/* Portrait Image Header */}
+                        <div className="relative h-64 w-full overflow-hidden bg-slate-100">
+                          {photoUrl ? (
+                            <img
+                              src={photoUrl}
+                              alt={m.name}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
                           ) : (
-                            <span className="rounded-full bg-navy/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange border border-white/10 backdrop-blur-md">
-                              VERTICAL COMMAND
-                            </span>
+                            <div className="grid h-full w-full place-items-center bg-gradient-to-br from-navy to-[#18396d] font-heading text-4xl font-extrabold text-white">
+                              {m.name[0]}
+                            </div>
                           )}
+                          
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                          
+                          {/* Top Badge */}
+                          <div className="absolute top-3 left-3">
+                            {m.leadership ? (
+                              <span className="rounded-full bg-orange px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md">
+                                ADVISORY BOARD
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-navy/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange border border-white/10 backdrop-blur-md">
+                                VERTICAL COMMAND
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Name & Role on Photo for sleek look */}
+                          <div className="absolute bottom-3 left-4 right-4 text-white">
+                            <h3 className="font-heading text-lg font-extrabold !text-white leading-tight">
+                              {m.name}
+                            </h3>
+                            <p className="text-xs font-semibold text-orange mt-0.5">
+                              {m.role}
+                            </p>
+                          </div>
                         </div>
 
-                        {/* Name & Role on Photo for sleek look */}
-                        <div className="absolute bottom-3 left-4 right-4 text-white">
-                          <h3 className="font-heading text-lg font-extrabold !text-white leading-tight">
-                            {m.name}
-                          </h3>
-                          <p className="text-xs font-semibold text-orange mt-0.5">
-                            {m.role}
+                        {/* Content Details */}
+                        <div className="flex flex-1 flex-col justify-between p-5">
+                          <p className="text-xs text-muted leading-relaxed line-clamp-4">
+                            {m.bio}
                           </p>
+
+                          <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-400">
+                            <span className="flex items-center gap-1 text-emerald-600">
+                              <CheckCircle2 size={13} /> Active In-Seat
+                            </span>
+                            <span className="text-slate-400">Janmat360</span>
+                          </div>
                         </div>
+
                       </div>
-
-                      {/* Content Details */}
-                      <div className="flex flex-1 flex-col justify-between p-5">
-                        <p className="text-xs text-muted leading-relaxed line-clamp-4">
-                          {m.bio}
-                        </p>
-
-                        <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-400">
-                          <span className="flex items-center gap-1 text-emerald-600">
-                            <CheckCircle2 size={13} /> Active In-Seat
-                          </span>
-                          <span className="text-slate-400">Janmat360</span>
-                        </div>
-                      </div>
-
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="max-w-md mx-auto text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-8">
+                <p className="text-sm font-medium text-slate-500">No team members found in this category.</p>
+              </div>
+            )}
           </>
         )}
       </Section>

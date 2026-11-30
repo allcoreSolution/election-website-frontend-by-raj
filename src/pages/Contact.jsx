@@ -24,7 +24,7 @@ const QUICK_SUBJECTS = [
 const FAQS = [
   {
     q: 'How strictly is candidate confidentiality maintained?',
-    a: 'Confidentiality is our cardinal rule. All communications, voter survey findings, caste equations, and war room telemetry are protected by legally binding bilateral Non-Disclosure Agreements (NDAs). We never disclose client identities or campaign strategies.'
+    a: 'Confidentiality is our cardinal rule. All communications, voter survey findings, demographic research, and war room telemetry are protected by legally binding bilateral Non-Disclosure Agreements (NDAs). We never disclose client identities or campaign strategies.'
   },
   {
     q: 'Does Janmat360 work with rival candidates in the same election?',

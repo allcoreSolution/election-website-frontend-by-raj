@@ -16,7 +16,6 @@ import { PageHero, Section, Seo, Skeleton, Reveal } from '../components/common/u
 import useFetch from '../hooks/useFetch';
 import { assetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
-import { fallbackProjects, findProjectBySlug } from '../data/fallbackProjects';
 
 export default function ProjectDetails() {
   const { slug } = useParams();
@@ -26,9 +25,7 @@ export default function ProjectDetails() {
   const { data: apiData, loading } = useFetch(`/projects/${slug}`, [slug]);
   const allProjectsFetch = useFetch('/projects?limit=50');
 
-  // Fallback if API hasn't loaded or fails
-  const localFallback = findProjectBySlug(slug);
-  const p = apiData || localFallback;
+  const p = apiData;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -67,7 +64,7 @@ export default function ProjectDetails() {
     );
   }
 
-  const allItems = allProjectsFetch.data?.items?.length > 0 ? allProjectsFetch.data.items : fallbackProjects;
+  const allItems = allProjectsFetch.data?.items || [];
   const otherProjects = allItems.filter((x) => x.slug !== p.slug).slice(0, 3);
   const coverImg = p.cover ? assetUrl(p.cover) : 'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1200&q=80';
 
@@ -236,7 +233,7 @@ export default function ProjectDetails() {
                   Replicate This Success
                 </h3>
                 <p className="mt-2 text-xs text-slate-300 leading-relaxed">
-                  Learn how Janmat360's war room methodology can be customized for your constituency's specific caste equations and opposition challenges.
+                  Learn how Janmat360's war room methodology can be customized for your constituency's specific demographic dynamics and local challenges.
                 </p>
 
                 <div className="mt-5 space-y-2 border-y border-white/10 py-4 text-xs text-slate-300">

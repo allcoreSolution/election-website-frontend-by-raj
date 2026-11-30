@@ -22,32 +22,11 @@ import { useLang } from '../utils/i18n';
 import useFetch from '../hooks/useFetch';
 import { assetUrl } from '../services/api';
 
-const fallbackLeaders = [
-  {
-    _id: 'l-1',
-    name: 'Strategic Advisory Board',
-    role: 'Psephology & Ground Command',
-    bio: 'Former senior campaign directors with 20+ years of experience steering over 80 Parliamentary and Assembly campaigns across Hindi heartland and Western India.'
-  },
-  {
-    _id: 'l-2',
-    name: 'Data Science & Geospatial Lab',
-    role: 'Caste Matrix & GIS Analytics',
-    bio: 'PhD and IIT-trained data architects specializing in booth-level demographic regression, swing modeling, and voter churn algorithms.'
-  },
-  {
-    _id: 'l-3',
-    name: 'Digital War Room Directors',
-    role: 'Narrative & Perception Warfare',
-    bio: 'Pioneers in hyper-localized vernacular content, meme-based micro-narratives, and real-time social crisis management for state leadership.'
-  }
-];
-
 const divisions = [
   {
     num: '01',
     title: 'Psephology & Ground Intelligence',
-    desc: 'Constituency-wide baseline surveys, booth-level caste equations, swing voter tracking, and daily sentiment pulse polling.',
+    desc: 'Constituency-wide baseline surveys, booth-level demographic mapping, swing voter tracking, and daily public opinion polling.',
     icon: BarChart3
   },
   {
@@ -81,7 +60,6 @@ export default function About() {
   const { t } = useLang();
   const team = useFetch('/team?limit=50');
   const leaders = team.data?.items?.filter((m) => m.leadership) || [];
-  const displayLeaders = leaders.length > 0 ? leaders : fallbackLeaders;
 
   const rawValues = (about.values || '').split('\n').map((l) => l.split('|')).filter((x) => x[0]);
   const values = rawValues.length > 0 ? rawValues : [
@@ -93,13 +71,13 @@ export default function About() {
 
   return (
     <>
-      <Seo page="about" title="About Janmat360 | India's Premier Campaign Management Consultancy" />
+      <Seo page="about" title="About Janmat360 | Campaign Management & Psephology Advisory" />
 
       {/* Page Hero */}
       <PageHero 
         badge="ABOUT JANMAT360"
         title="Engineering Electoral Victory with Precision Science" 
-        text={about.intro || "Janmat360 is India's leading full-service election campaign management firm. We combine deep sociological research, demographic big data, and relentless ground mobilization into one unified political engine."} 
+        text={about.intro || "Janmat360 is a full-service election campaign management firm. We combine deep sociological research, demographic analysis, and relentless ground mobilization into one unified political engine."} 
         crumbs={[['About Us']]} 
       />
 
@@ -312,30 +290,38 @@ export default function About() {
       {/* Leadership Section */}
       <Section title="Strategic Leadership & Advisory" sub="Steered by accomplished campaign veterans, psephologists, and technology strategists." className="bg-white">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {displayLeaders.map((m) => (
-            <div key={m._id} className="card flex flex-col justify-between border-slate-200/90 shadow-sm transition hover:border-orange hover:shadow-md">
-              <div>
-                <div className="flex items-center gap-4 mb-4">
-                  {m.photo ? (
-                    <img src={assetUrl(m.photo)} alt={m.name} loading="lazy" className="h-16 w-16 rounded-2xl object-cover shadow-sm" />
-                  ) : (
-                    <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-navy to-[#18396d] text-xl font-extrabold text-white shadow-sm">
-                      {m.name[0]}
+          {team.loading ? (
+            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64" />)
+          ) : leaders.length > 0 ? (
+            leaders.map((m) => (
+              <div key={m._id} className="card flex flex-col justify-between border-slate-200/90 shadow-sm transition hover:border-orange hover:shadow-md">
+                <div>
+                  <div className="flex items-center gap-4 mb-4">
+                    {m.photo ? (
+                      <img src={assetUrl(m.photo)} alt={m.name} loading="lazy" className="h-16 w-16 rounded-2xl object-cover shadow-sm" />
+                    ) : (
+                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-navy to-[#18396d] text-xl font-extrabold text-white shadow-sm">
+                        {m.name[0]}
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="text-base font-bold text-navy">{m.name}</h3>
+                      <p className="text-xs font-bold text-orange">{m.role}</p>
                     </div>
-                  )}
-                  <div>
-                    <h3 className="text-base font-bold text-navy">{m.name}</h3>
-                    <p className="text-xs font-bold text-orange">{m.role}</p>
                   </div>
+                  <p className="text-sm text-muted leading-relaxed">{m.bio}</p>
                 </div>
-                <p className="text-sm text-muted leading-relaxed">{m.bio}</p>
+                <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Field Verified Veteran</span>
+                  <span className="text-emerald-600 font-bold">Active Command</span>
+                </div>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Field Verified Veteran</span>
-                <span className="text-emerald-600 font-bold">Active Command</span>
-              </div>
+            ))
+          ) : (
+            <div className="col-span-3 text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              <p className="text-sm text-slate-500">Leadership profiles will appear here.</p>
             </div>
-          ))}
+          )}
         </div>
       </Section>
 

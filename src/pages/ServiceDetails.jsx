@@ -20,7 +20,6 @@ import { assetUrl } from '../services/api';
 import { Icon } from '../utils/icons';
 import { useSettings } from '../context/SettingsContext';
 import { getServiceImage } from '../utils/serviceImages';
-import { fallbackServices, findServiceBySlug } from '../data/fallbackServices';
 
 export default function ServiceDetails() {
   const { slug } = useParams();
@@ -30,9 +29,7 @@ export default function ServiceDetails() {
   const { data: apiData, loading, error } = useFetch(`/services/${slug}`, [slug]);
   const all = useFetch('/services?limit=50');
 
-  // Fallback to offline / seed data if API is loading or fails
-  const localFallback = findServiceBySlug(slug);
-  const s = apiData || localFallback;
+  const s = apiData;
 
   // Scroll to top on slug change
   useEffect(() => {
@@ -75,7 +72,7 @@ export default function ServiceDetails() {
   }
 
   // Safe related services
-  const allItems = all.data?.items?.length > 0 ? all.data.items : fallbackServices;
+  const allItems = all.data?.items || [];
   const relatedSlugs = Array.isArray(s?.related) ? s.related : [];
   const related = allItems.filter((x) => x.slug !== s.slug && relatedSlugs.includes(x.slug)).slice(0, 3);
   const finalRelated = related.length > 0 ? related : allItems.filter((x) => x.slug !== s.slug).slice(0, 3);

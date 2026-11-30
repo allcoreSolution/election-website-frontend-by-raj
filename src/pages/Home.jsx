@@ -27,7 +27,7 @@ const why = [
   {
     icon: ShieldCheck,
     title: 'Constituency Intelligence',
-    desc: 'Booth-level caste equations, voter sentiment tracking, and anti-incumbency audits.',
+    desc: 'Booth-level demographic mapping, voter sentiment tracking, and anti-incumbency audits.',
     badge: 'Data First'
   },
   {
@@ -61,60 +61,12 @@ const process = [
 const tickerCapabilities = [
   '🗳️ Lok Sabha & Parliamentary Strategy',
   '🏛️ Vidhan Sabha Assembly Campaigns',
-  '📊 Micro-Caste & Demographic Analytics',
+  '📊 Demographic & Public Opinion Analytics',
   '🏙️ Municipal & Urban Civic Polls',
   '⚡ Candidate Persona & Perception Warfare',
   '🎯 Panna Pramukh & Cadre Mobilization',
   '🛡️ Polling-Day GOTV & Booth Defense',
   '📡 Real-Time Voter Pulse & Telemetry'
-];
-
-const fallbackProjects = [
-  {
-    _id: 'proj-1',
-    slug: 'state-assembly-turnaround',
-    category: 'Vidhan Sabha 2024',
-    title: 'Turnaround in 18 Battleground Assembly Seats',
-    summary: 'Overcame a 9.2% deficit through micro-booth welfare messaging, securing 15 wins out of 18 contested seats.',
-    metric: '+11.4% Net Swing'
-  },
-  {
-    _id: 'proj-2',
-    slug: 'parliamentary-digital-surge',
-    category: 'Lok Sabha 2024',
-    title: 'Micro-Targeted Digital Blitz for Parliamentary Seat',
-    summary: 'Reached 4.8 lakh first-time and women voters through localized video content and 1,800 WhatsApp community nodes.',
-    metric: '4.8L+ Voters Reached'
-  },
-  {
-    _id: 'proj-3',
-    slug: 'municipal-corporation-clean-sweep',
-    category: 'Urban Civic Polls',
-    title: 'Ward-by-Ward Civic Issue Resolution Campaign',
-    summary: 'Mapped neighborhood-specific grievances into a candidate action pledge, capturing 28 of 34 contested urban wards.',
-    metric: '82% Strike Rate'
-  }
-];
-
-const fallbackTestimonials = [
-  {
-    _id: 't-1',
-    name: 'Senior Party General Secretary',
-    designation: 'State Campaign Committee',
-    quote: 'Janmat360’s daily booth pulse report was our single source of truth. Their micro-caste analytics helped us correct our campaign narrative two weeks before polling.'
-  },
-  {
-    _id: 't-2',
-    name: 'Elected Member of Legislative Assembly',
-    designation: '2024 Assembly Elections',
-    quote: 'The level of professionalism in ground cadre management and polling-day GOTV tracking was unmatched. We won a seat that our party hadn’t held in 15 years.'
-  },
-  {
-    _id: 't-3',
-    name: 'Campaign Director & Chief Strategist',
-    designation: 'Parliamentary Campaign Office',
-    quote: 'From candidate speechwriting to viral regional video content, their 360° approach operated like a well-oiled machine. Completely confidential and compliant.'
-  }
 ];
 
 export default function Home() {
@@ -132,8 +84,8 @@ export default function Home() {
     ['States & UTs Covered', '14+']
   ];
 
-  const displayedProjects = (projects.data?.items?.length > 0) ? projects.data.items : fallbackProjects;
-  const displayedTests = (tests.data?.items?.length > 0) ? tests.data.items : fallbackTestimonials;
+  const displayedProjects = projects.data?.items || [];
+  const displayedTests = tests.data?.items || [];
 
   return (
     <>
@@ -211,7 +163,7 @@ export default function Home() {
 
                 {/* Subtitle */}
                 <p className="mt-4 sm:mt-5 max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed">
-                  End-to-end election management: voter surveys, caste matrix intelligence, digital perception, and real-time war room execution.
+                  End-to-end election management: voter research, demographic insights, digital perception, and real-time war room execution.
                 </p>
 
                 {/* CTA Buttons */}
@@ -449,7 +401,7 @@ export default function Home() {
                       <span>Constituency Mapping</span>
                       <span className="text-xs text-orange font-bold">100% Granular</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">Voters cataloged by local grievances, scheme impact, and caste influencers.</p>
+                    <p className="mt-1 text-xs text-slate-300">Voters engaged on local grievances, scheme impact, and grassroots community leaders.</p>
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
@@ -586,42 +538,52 @@ export default function Home() {
           </p>
         </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
-          {displayedProjects.map((p) => (
-            <Link 
-              key={p._id} 
-              to={`/our-work/${p.slug}`} 
-              className="card group flex flex-col justify-between hover:border-orange hover:shadow-md transition"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-bold text-orange">
-                    {p.category}
-                  </span>
-                  {p.metric && (
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                      {p.metric}
+          {projects.loading ? (
+            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64" />)
+          ) : displayedProjects.length > 0 ? (
+            displayedProjects.map((p) => (
+              <Link 
+                key={p._id} 
+                to={`/our-work/${p.slug}`} 
+                className="card group flex flex-col justify-between hover:border-orange hover:shadow-md transition"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-bold text-orange">
+                      {p.category}
                     </span>
-                  )}
+                    {p.metric && (
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                        {p.metric}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-3 text-base sm:text-lg font-bold font-heading text-navy group-hover:text-orange transition">
+                    {p.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {p.summary}
+                  </p>
                 </div>
-                <h3 className="mt-3 text-base sm:text-lg font-bold font-heading text-navy group-hover:text-orange transition">
-                  {p.title}
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {p.summary}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-orange">
-                <span>View Case Study</span>
-                <ArrowRight size={14} className="transition group-hover:translate-x-1" />
-              </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-orange">
+                  <span>View Case Study</span>
+                  <ArrowRight size={14} className="transition group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))
+          ) : (
+            <div className="col-span-3 text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              <p className="text-sm text-slate-500">Case studies will appear here once published.</p>
+            </div>
+          )}
+        </div>
+        {displayedProjects.length > 0 && (
+          <div className="mt-8 text-center">
+            <Link to="/our-work" className="btn btn-navy">
+              View All Case Studies <ArrowRight size={15} />
             </Link>
-          ))}
-        </div>
-        <div className="mt-8 text-center">
-          <Link to="/our-work" className="btn btn-navy">
-            View All Case Studies <ArrowRight size={15} />
-          </Link>
-        </div>
+          </div>
+        )}
       </Section>
 
       {/* Client Endorsements / Testimonials (Slate-50) */}
@@ -635,20 +597,28 @@ export default function Home() {
           </p>
         </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
-          {displayedTests.map((x) => (
-            <figure key={x._id} className="card flex flex-col justify-between hover:border-orange hover:shadow-md transition">
-              <div>
-                <Quote className="text-orange/50" size={26} />
-                <blockquote className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed italic">
-                  "{x.quote}"
-                </blockquote>
-              </div>
-              <figcaption className="mt-4 pt-3 border-t border-slate-100">
-                <div className="text-sm font-bold font-heading text-navy">{x.name}</div>
-                <div className="text-xs text-slate-500 mt-0.5">{x.designation}</div>
-              </figcaption>
-            </figure>
-          ))}
+          {tests.loading ? (
+            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-48" />)
+          ) : displayedTests.length > 0 ? (
+            displayedTests.map((x) => (
+              <figure key={x._id} className="card flex flex-col justify-between hover:border-orange hover:shadow-md transition">
+                <div>
+                  <Quote className="text-orange/50" size={26} />
+                  <blockquote className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed italic">
+                    "{x.quote}"
+                  </blockquote>
+                </div>
+                <figcaption className="mt-4 pt-3 border-t border-slate-100">
+                  <div className="text-sm font-bold font-heading text-navy">{x.name}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{x.designation}</div>
+                </figcaption>
+              </figure>
+            ))
+          ) : (
+            <div className="col-span-3 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+              <p className="text-sm text-slate-500">Verified endorsements will appear here.</p>
+            </div>
+          )}
         </div>
       </Section>
 

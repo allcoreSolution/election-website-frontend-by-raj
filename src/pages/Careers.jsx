@@ -10,7 +10,6 @@ import { rules } from '../components/forms/rules';
 import { useToast } from '../context/ToastContext';
 import useFetch from '../hooks/useFetch';
 import api, { errMsg } from '../services/api';
-import { FALLBACK_JOBS } from '../data/fallbackJobs';
 
 const ALLOWED_MIME = [
   'application/pdf', 
@@ -166,10 +165,9 @@ export default function Careers() {
   const [activeDept, setActiveDept] = useState('All');
   const [activeType, setActiveType] = useState('All');
 
-  // Fallback resilience
+  // Real API jobs only
   const jobsList = useMemo(() => {
-    if (data?.items && data.items.length > 0) return data.items;
-    return FALLBACK_JOBS;
+    return data?.items || [];
   }, [data]);
 
   const departments = useMemo(() => {

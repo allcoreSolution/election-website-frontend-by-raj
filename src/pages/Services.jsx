@@ -298,7 +298,7 @@ export default function Services() {
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
             <span className="font-heading text-2xl font-extrabold text-orange">01</span>
             <h4 className="mt-2 text-base font-bold text-navy">Research Informs Message</h4>
-            <p className="mt-2 text-xs text-muted leading-relaxed">Surveys and caste equations reveal real public grievances, defining what the candidate must speak.</p>
+            <p className="mt-2 text-xs text-muted leading-relaxed">Surveys and public opinion polls reveal real public grievances, defining what the candidate must speak.</p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-6">
