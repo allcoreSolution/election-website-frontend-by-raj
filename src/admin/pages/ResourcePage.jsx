@@ -6,7 +6,7 @@ import {
   Layers, Users, CheckCircle2, ShieldCheck, Sparkles, ArrowUpRight, Check,
   Briefcase, Award, Compass, Radio, FolderKanban, MapPin, FileText, 
   Download, Mail, Phone, Clock, Building2, MessageSquare, Calendar,
-  CalendarCheck, MessageSquareQuote, Quote
+  CalendarCheck, MessageSquareQuote, Quote, Target
 } from 'lucide-react';
 import { RESOURCES } from '../config';
 import RecordForm from '../components/RecordForm';
