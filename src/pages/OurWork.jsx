@@ -8,17 +8,20 @@ import {
   Calendar, 
   ShieldCheck, 
   CheckCircle2, 
-  PhoneCall,
+  PhoneCall, 
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight 
 } from 'lucide-react';
 import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../components/common/ui';
 import useFetch from '../hooks/useFetch';
 import { assetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
+import { useLang } from '../utils/i18n';
 
 export default function OurWork() {
   const { site } = useSettings();
+  const { lang } = useLang();
+  const isHi = lang === 'hi';
   const { data, loading } = useFetch('/projects?limit=50');
   const [cat, setCat] = useState('All');
 
@@ -26,31 +29,41 @@ export default function OurWork() {
   const items = data?.items || [];
   
   // Extract categories
-  const categories = ['All', ...new Set(items.map((p) => p.category))];
+  const rawCategories = ['All', ...new Set(items.map((p) => p.category).filter(Boolean))];
   const shown = items.filter((p) => cat === 'All' || p.category === cat);
+
+  const getCategoryLabel = (c) => {
+    if (!isHi) return c;
+    if (c === 'All') return 'सभी';
+    if (c === 'Assembly') return 'विधानसभा';
+    if (c === 'Parliamentary') return 'संसदीय / लोकसभा';
+    if (c === 'Municipal' || c === 'Civic') return 'नगर निकाय';
+    if (c === 'Research') return 'शोध व सर्वेक्षण';
+    return c;
+  };
 
   return (
     <>
       <Seo 
         page="work" 
-        title="Our Work & Campaign Case Studies | MatShakti" 
-        description="Explore battleground election victories, case studies, and electoral turnaround strategies executed by MatShakti across India."
+        title={isHi ? "हमारा कार्य व चुनावी केस स्टडी | MatShakti" : "Our Work & Campaign Case Studies | MatShakti"} 
+        description={isHi ? "MatShakti द्वारा पूरे भारत में संचालित चुनावी विजय, केस स्टडी और जनमत बदलाव की रणनीतियां देखें।" : "Explore battleground election victories, case studies, and electoral turnaround strategies executed by MatShakti across India."} 
       />
 
       {/* Page Hero */}
       <PageHero 
-        badge="PROVEN TRACK RECORD"
-        title="Battleground Victories & Campaign Case Studies" 
-        text="A portfolio of decisive electoral turnarounds engineered through demographic intelligence, disciplined ground operations, and relentless war room coordination." 
-        crumbs={[['Our Work']]} 
+        badge={isHi ? "प्रमाणित ट्रैक रिकॉर्ड" : "PROVEN TRACK RECORD"}
+        title={isHi ? "चुनावी विजय व रणनीतिक केस स्टडी" : "Battleground Victories & Campaign Case Studies"} 
+        text={isHi ? "जनसांख्यिकीय विश्लेषण, अनुशासित ज़मीनी कैडर और 24/7 वॉर रूम समन्वय से हासिल की गई निर्णायक चुनावी जीत का संग्रह।" : "A portfolio of decisive electoral turnarounds engineered through demographic intelligence, disciplined ground operations, and relentless war room coordination."} 
+        crumbs={[[isHi ? 'हमारा कार्य' : 'Our Work']]} 
       />
 
       {/* Credentials Banner */}
       <PageStatsStrip stats={[
-        { value: '180+', label: 'Campaigns Steered' },
-        { value: '45M+', label: 'Voters Reached' },
-        { value: '94.8%', label: 'Seat Accuracy' },
-        { value: '14+', label: 'States Active' },
+        { value: '180+', label: isHi ? 'संचालित चुनावी अभियान' : 'Campaigns Steered' },
+        { value: '45M+', label: isHi ? 'पहुंचे हुए कुल मतदाता' : 'Voters Reached' },
+        { value: '94.8%', label: isHi ? 'सीट विजय सटीकता' : 'Seat Accuracy' },
+        { value: '14+', label: isHi ? 'सक्रिय राज्य' : 'States Active' },
       ]} />
 
       {/* Case Studies Section */}
@@ -65,11 +78,15 @@ export default function OurWork() {
           <>
             {/* Category Filter Pill Bar */}
             <div className="max-w-2xl mx-auto text-center mb-10">
-              <h2 className="text-2xl md:text-3xl font-extrabold font-heading text-navy">Featured Campaign Studies</h2>
-              <p className="text-xs sm:text-sm text-muted mt-1">Select an election tier to inspect specific methodologies and voter outcomes.</p>
+              <h2 className="text-2xl md:text-3xl font-extrabold font-heading text-navy">
+                {isHi ? "प्रमुख चुनावी केस स्टडी" : "Featured Campaign Studies"}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted mt-1">
+                {isHi ? "विशिष्ट कार्यप्रणाली और मतदाता परिणामों को देखने के लिए श्रेणी चुनें।" : "Select an election tier to inspect specific methodologies and voter outcomes."}
+              </p>
 
               <div className="flex flex-wrap justify-center gap-2 mt-4">
-                {categories.map((c) => (
+                {rawCategories.map((c) => (
                   <button
                     key={c}
                     onClick={() => setCat(c)}
@@ -79,7 +96,7 @@ export default function OurWork() {
                         : 'bg-white text-slate-600 border border-slate-200 hover:border-orange hover:bg-orange/5'
                     }`}
                   >
-                    {c} {c === 'All' ? `(${items.length})` : ''}
+                    {getCategoryLabel(c)} {c === 'All' ? `(${items.length})` : ''}
                   </button>
                 ))}
               </div>
@@ -110,7 +127,7 @@ export default function OurWork() {
                           {/* Top Badges */}
                           <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
                             <span className="rounded-full bg-navy/90 px-3 py-1 text-[11px] font-bold text-orange uppercase tracking-wider backdrop-blur-md border border-white/10 shadow-sm">
-                              {p.category}
+                              {getCategoryLabel(p.category)}
                             </span>
                             {p.year && (
                               <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
@@ -150,7 +167,7 @@ export default function OurWork() {
 
                           {/* Bottom Link Action */}
                           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange">
-                            <span>Inspect Strategy & Results</span>
+                            <span>{isHi ? "रणनीति व परिणाम देखें" : "Inspect Strategy & Results"}</span>
                             <span className="grid h-7 w-7 place-items-center rounded-full bg-orange/10 transition group-hover:bg-orange group-hover:text-white">
                               <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
                             </span>
@@ -163,7 +180,9 @@ export default function OurWork() {
               </div>
             ) : (
               <div className="max-w-md mx-auto text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-8">
-                <p className="text-sm font-medium text-slate-500">No case studies found in this category.</p>
+                <p className="text-sm font-medium text-slate-500">
+                  {isHi ? "इस श्रेणी में कोई केस स्टडी उपलब्ध नहीं है।" : "No case studies found in this category."}
+                </p>
               </div>
             )}
           </>
@@ -171,15 +190,23 @@ export default function OurWork() {
       </Section>
 
       {/* Confidentiality & Ethics Pledge */}
-      <Section className="bg-white" title="Why Discretion Is Sacred to Us" sub="We manage high-stakes campaigns where discretion and data sovereignty are paramount.">
+      <Section 
+        className="bg-white" 
+        title={isHi ? "गोपनीयता हमारे लिए सर्वोच्च क्यों है" : "Why Discretion Is Sacred to Us"} 
+        sub={isHi ? "हम उच्च-दांव वाले चुनावों का प्रबंधन करते हैं जहां गोपनीयता और डेटा सुरक्षा सर्वोपरि है।" : "We manage high-stakes campaigns where discretion and data sovereignty are paramount."}
+      >
         <div className="grid gap-6 md:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
               <ShieldCheck size={24} />
             </span>
-            <h3 className="text-lg font-bold text-navy">Strict Non-Disclosure (NDA)</h3>
+            <h3 className="text-lg font-bold text-navy">
+              {isHi ? "सख्त द्विपक्षीय एनडीए (NDA)" : "Strict Non-Disclosure (NDA)"}
+            </h3>
             <p className="mt-2 text-xs text-muted leading-relaxed">
-              Every client engagement begins with a comprehensive bilateral NDA. Constituency data, internal polling, and candidate messaging are never shared or repurposed.
+              {isHi 
+                ? "प्रत्येक कार्य द्विपक्षीय गैर-प्रकटीकरण समझौते से शुरू होता है। निर्वाचन क्षेत्र डेटा, आंतरिक पोलिंग और रणनीति कभी किसी अन्य से साझा नहीं की जाती।" 
+                : "Every client engagement begins with a comprehensive bilateral NDA. Constituency data, internal polling, and candidate messaging are never shared or repurposed."}
             </p>
           </div>
 
@@ -187,9 +214,13 @@ export default function OurWork() {
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
               <CheckCircle2 size={24} />
             </span>
-            <h3 className="text-lg font-bold text-navy">Non-Competing Guarantee</h3>
+            <h3 className="text-lg font-bold text-navy">
+              {isHi ? "एकतरफा विशिष्टता गारंटी" : "Non-Competing Guarantee"}
+            </h3>
             <p className="mt-2 text-xs text-muted leading-relaxed">
-              Within any single electoral constituency, MatShakti exclusively represents only one candidate or party. We never take opposing mandates in the same race.
+              {isHi 
+                ? "किसी भी एक चुनावी क्षेत्र में, MatShakti केवल एक प्रत्याशी या दल का प्रतिनिधित्व करता है। हम एक ही चुनाव में प्रतिद्वंद्वी प्रत्याशियों का काम कभी नहीं लेते।" 
+                : "Within any single electoral constituency, MatShakti exclusively represents only one candidate or party. We never take opposing mandates in the same race."}
             </p>
           </div>
 
@@ -197,9 +228,13 @@ export default function OurWork() {
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange/10 text-orange mb-4">
               <Award size={24} />
             </span>
-            <h3 className="text-lg font-bold text-navy">Verified Public Disclosures</h3>
+            <h3 className="text-lg font-bold text-navy">
+              {isHi ? "सत्यापित सार्वजनिक खुलासे" : "Verified Public Disclosures"}
+            </h3>
             <p className="mt-2 text-xs text-muted leading-relaxed">
-              Case studies featured on this page are authorized disclosures published with generalized identifiers to safeguard client confidentiality.
+              {isHi 
+                ? "इस पेज पर प्रदर्शित केस स्टडी प्रत्याशी की पहचान को सुरक्षित रखने के लिए अधिकृत सामान्यीकृत विवरणों के साथ प्रकाशित किए गए हैं।" 
+                : "Case studies featured on this page are authorized disclosures published with generalized identifiers to safeguard client confidentiality."}
             </p>
           </div>
         </div>
@@ -213,21 +248,23 @@ export default function OurWork() {
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-2xl">
               <span className="rounded-full bg-orange/20 px-3.5 py-1 text-xs font-semibold text-orange border border-orange/30">
-                PROVEN RESULTS FOR YOUR SEAT
+                {isHi ? "आपकी सीट के लिए प्रमाणित परिणाम" : "PROVEN RESULTS FOR YOUR SEAT"}
               </span>
               <h2 className="mt-3 text-3xl font-extrabold !text-white md:text-4xl">
-                Want Similar Results in Your Constituency?
+                {isHi ? "क्या आप अपने क्षेत्र में भी ऐसे ही परिणाम चाहते हैं?" : "Want Similar Results in Your Constituency?"}
               </h2>
               <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
-                Connect directly with our strategy directors to review how these case studies map to your constituency's voter demographics and local priorities.
+                {isHi 
+                  ? "यह जानने के लिए सीधे हमारे रणनीति निदेशकों से संपर्क करें कि ये केस स्टडी आपके क्षेत्र के सामाजिक समीकरणों और प्राथमिकताओं से कैसे मेल खाती हैं।" 
+                  : "Connect directly with our strategy directors to review how these case studies map to your constituency's voter demographics and local priorities."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link to="/book-consultation" className="btn btn-primary shadow-lg shadow-orange/30 px-6 py-3.5">
-                Book Confidential Strategy Call
+                {isHi ? "गोपनीय रणनीति कॉल बुक करें" : "Book Confidential Strategy Call"}
               </Link>
               <a href={`tel:${site?.phone || '+91 98765 43210'}`} className="btn btn-outline px-5 py-3.5 flex items-center gap-2">
-                <PhoneCall size={16} /> Hotline: {site?.phone || '+91 98765 43210'}
+                <PhoneCall size={16} /> {isHi ? "हेल्पलाइन" : "Hotline"}: {site?.phone || '+91 98765 43210'}
               </a>
             </div>
           </div>

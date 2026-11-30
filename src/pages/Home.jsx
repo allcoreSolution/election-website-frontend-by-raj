@@ -156,7 +156,7 @@ export default function Home() {
                 {/* Main Heading (Adjusted line-height, padding, and tracking to eliminate Devanagari matra clipping) */}
                 <h1 className={`mt-3.5 sm:mt-4 font-extrabold !text-white ${
                   lang === 'hi'
-                    ? 'text-3xl sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[58px] leading-[1.28] lg:leading-[1.24] tracking-normal'
+                    ? 'text-3xl sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[58px] leading-[1.38] lg:leading-[1.34] tracking-normal'
                     : 'text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] xl:text-[66px] leading-[1.12] tracking-tight'
                 }`}>
                   {home?.heroTitle ? (
@@ -164,7 +164,7 @@ export default function Home() {
                   ) : (
                     <>
                       <span className="inline-block py-0.5">{t('heroTitlePart1')}</span>{' '}
-                      <span className="block mt-1 sm:mt-1.5 pb-2.5 pt-1 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24] filter drop-shadow-sm">
+                      <span className="inline-block mt-1 sm:mt-1.5 pb-3.5 pt-1 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24] filter drop-shadow-sm">
                         {t('heroTitlePart2')}
                       </span>
                     </>

@@ -10,18 +10,22 @@
 
   /* Devanagari (Hindi) Typography Protection to prevent clipping of matras and descenders */
   html[lang="hi"] {
-    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Poppins', 'Inter', sans-serif;
   }
   html[lang="hi"] h1,
   html[lang="hi"] h2,
   html[lang="hi"] h3,
   html[lang="hi"] h4,
   html[lang="hi"] .font-heading {
+    font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif !important;
     letter-spacing: 0 !important;
+    line-height: 1.36 !important;
   }
   html[lang="hi"] .bg-clip-text {
-    padding-bottom: 0.25rem;
-    line-height: 1.35;
+    padding-bottom: 0.35rem;
+    padding-top: 0.15rem;
+    line-height: 1.38;
+    display: inline-block;
   }
 }
 @layer components {
