@@ -92,7 +92,7 @@ export default function Home() {
       <Seo page="home" />
 
       {/* Hero Section (Full Viewport on Screen Load, Stats Strip on Scroll) */}
-      <div className="relative overflow-hidden bg-[#030914] text-white min-h-[calc(100vh-90px)] flex flex-col justify-between">
+      <div className="relative overflow-hidden bg-[#030914] text-white min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] flex flex-col justify-between">
         {/* Ambient war room radial glow & fine grid */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-orange/20 via-blue-600/10 to-transparent blur-3xl pointer-events-none" />
         <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
@@ -138,8 +138,8 @@ export default function Home() {
         </div>
 
         {/* Centered Main Hero Workspace */}
-        <div className="container-x relative flex-1 flex items-center py-6 sm:py-8 lg:py-10">
-          <div className="grid items-center gap-8 lg:gap-12 lg:grid-cols-12 w-full my-auto">
+        <div className="container-x relative flex-1 flex items-center py-4 sm:py-6 lg:py-6">
+          <div className="grid items-center gap-6 lg:gap-8 lg:grid-cols-12 w-full my-auto">
             
             {/* Left Content (Enlarged and Prominent as Requested) */}
             <div className="lg:col-span-7">
@@ -154,37 +154,37 @@ export default function Home() {
                 </div>
 
                 {/* Main Heading (Bigger, Bold & High Impact) */}
-                <h1 className="mt-4 sm:mt-5 text-4xl sm:text-5xl md:text-[50px] lg:text-[54px] xl:text-[58px] font-extrabold tracking-tight leading-[1.12] !text-white">
+                <h1 className="mt-3.5 sm:mt-4 text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] xl:text-[66px] font-extrabold tracking-tight leading-[1.08] !text-white">
                   Campaigns Built on Data.{' '}
-                  <span className="block mt-1.5 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
+                  <span className="block mt-1 sm:mt-1.5 text-transparent bg-clip-text bg-gradient-to-r from-orange via-amber-300 to-[#ff7f24]">
                     Won on the Ground.
                   </span>
                 </h1>
 
                 {/* Subtitle */}
-                <p className="mt-4 sm:mt-5 max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed">
+                <p className="mt-3.5 sm:mt-4 max-w-xl text-base sm:text-lg lg:text-[18.5px] text-slate-200 leading-relaxed font-normal">
                   End-to-end election management: voter research, demographic insights, digital perception, and real-time war room execution.
                 </p>
 
                 {/* CTA Buttons */}
-                <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-3.5">
+                <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3.5">
                   <Link 
                     to="/book-consultation" 
-                    className="btn btn-primary shadow-lg shadow-orange/30 px-6 sm:px-7 py-3 sm:py-3.5 font-bold text-sm sm:text-base"
+                    className="btn btn-primary shadow-lg shadow-orange/30 px-6 sm:px-8 py-3 sm:py-3.5 font-bold text-sm sm:text-base tracking-wide"
                   >
                     <span>Book Strategy Consultation</span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={17} />
                   </Link>
                   <Link 
                     to="/services" 
-                    className="btn btn-outline px-5.5 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-semibold"
+                    className="btn btn-outline px-6 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold"
                   >
                     Explore Services
                   </Link>
                 </div>
 
                 {/* Direct War-Room Reassurance Pills */}
-                <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3 border-t border-white/10 pt-4 sm:pt-5 text-xs sm:text-sm text-slate-300">
+                <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3 border-t border-white/10 pt-3.5 sm:pt-4 text-xs sm:text-sm text-slate-300">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-slate-300 backdrop-blur-sm">
                     <CheckCircle2 size={14} className="text-emerald-400" />
                     <span>100% Strict NDA Secrecy</span>
@@ -201,10 +201,10 @@ export default function Home() {
               </Reveal>
             </div>
 
-            {/* Right Visual: War Room Command Center Card (Centered inwards) */}
-            <div className="lg:col-span-5 flex justify-center">
+            {/* Right Visual: War Room Command Center Card (Shifted inward towards center) */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-start lg:-ml-1 xl:-ml-3">
               <Reveal delay={0.15} className="w-full">
-                <div className="relative mx-auto w-full max-w-[430px]">
+                <div className="relative mx-auto lg:mx-0 w-full max-w-[440px] xl:max-w-[460px]">
                   
                   {/* Floating Top Badge */}
                   <div className="absolute -top-3.5 -right-2 z-20 hidden sm:flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy/95 px-3 py-1.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md">
@@ -309,21 +309,21 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Experience & Trust Stats Strip */}
-      <div className="relative bg-[#020712] border-b border-white/10 py-6 sm:py-7">
+      {/* Experience & Trust Stats Strip (Shown on scroll below hero fold) */}
+      <div className="relative bg-[#020712] border-b border-white/10 py-10 sm:py-12">
         <div className="container-x">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
             {stats.map(([label, val], idx) => (
               <Reveal
                 key={label}
                 delay={idx * 0.08}
-                className="group relative rounded-xl border border-white/10 bg-white/[0.03] p-4 text-center backdrop-blur-md transition-all duration-300 hover:border-orange/40 hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(249,115,22,0.12)] overflow-hidden"
+                className="group relative rounded-xl border border-white/10 bg-white/[0.03] p-5 text-center backdrop-blur-md transition-all duration-300 hover:border-orange/40 hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(249,115,22,0.12)] overflow-hidden"
               >
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-10 bg-gradient-to-r from-transparent via-orange/60 to-transparent group-hover:w-full transition-all duration-500" />
-                <div className="font-heading text-2xl sm:text-3xl font-extrabold text-orange tracking-tight">
+                <div className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-orange tracking-tight">
                   {val}
                 </div>
-                <div className="mt-1 text-xs text-slate-300 font-medium tracking-wide">
+                <div className="mt-1.5 text-xs sm:text-sm text-slate-300 font-medium tracking-wide">
                   {label}
                 </div>
               </Reveal>
@@ -603,8 +603,15 @@ export default function Home() {
             displayedTests.map((x) => (
               <figure key={x._id} className="card flex flex-col justify-between hover:border-orange hover:shadow-md transition">
                 <div>
-                  <Quote className="text-orange/50" size={26} />
-                  <blockquote className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed italic">
+                  <div className="flex items-center justify-between mb-2">
+                    <Quote className="text-orange/60" size={26} />
+                    {x.sample && (
+                      <span className="rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                        Sample Endorsement
+                      </span>
+                    )}
+                  </div>
+                  <blockquote className="mt-1 text-xs sm:text-sm text-slate-700 leading-relaxed italic">
                     "{x.quote}"
                   </blockquote>
                 </div>
