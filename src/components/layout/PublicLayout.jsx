@@ -125,7 +125,7 @@ function Footer() {
         <div className="md:col-span-1 space-y-3">
           <Link to="/" className="block group mb-3" aria-label={`${site.name || 'MatShakti'} home`}>
             <img
-              src={site.logo ? assetUrl(site.logo) : assetUrl('/matshakti-logo-transparent.png')}
+              src={assetUrl(site.logo && site.logo !== '/matshakti-logo-light.png' ? site.logo : '/matshakti-logo-transparent.png')}
               alt={site.name || 'MatShakti'}
               className="h-11 sm:h-12 w-auto max-w-[200px] object-contain transition-transform group-hover:scale-105"
             />

@@ -131,13 +131,19 @@ export function Seo({ page, title, description, image }) {
     set('name', 'description', d); set('property', 'og:title', t); set('property', 'og:description', d);
     set('property', 'og:image', img); set('property', 'og:url', window.location.href);
 
-    const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=2';
+    const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=3';
     const favLinks = document.querySelectorAll("link[rel*='icon']");
     if (favLinks.length > 0) {
-      favLinks.forEach((l) => { l.href = favUrl; });
+      favLinks.forEach((l) => {
+        if (!favUrl.toLowerCase().includes('.ico') && l.getAttribute('type') === 'image/x-icon') {
+          l.setAttribute('type', 'image/png');
+        }
+        l.href = favUrl;
+      });
     } else {
       const link = document.createElement('link');
       link.rel = 'icon';
+      link.type = 'image/png';
       link.href = favUrl;
       document.head.appendChild(link);
     }

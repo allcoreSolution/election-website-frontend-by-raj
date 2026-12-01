@@ -88,8 +88,8 @@ function AdminLayout() {
           <div className="mb-5 flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/5 p-3">
             <Link to="/admin" className="flex items-center gap-2">
               <img
-                src={assetUrl(site.logo || '/matshakti-logo-transparent.png')}
-                alt="MatShakti"
+                src={assetUrl(site.logo && site.logo !== '/matshakti-logo-light.png' ? site.logo : '/matshakti-logo-transparent.png')}
+                alt={site.name || 'MatShakti'}
                 className="h-8.5 w-auto max-w-[140px] object-contain"
               />
             </Link>
