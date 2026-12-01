@@ -23,6 +23,7 @@ const ResourcePage = lazy(() => import('./admin/pages/ResourcePage'));
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage'));
 const MediaPage = lazy(() => import('./admin/pages/MediaPage'));
 const ProfilePage = lazy(() => import('./admin/pages/ProfilePage'));
+const EmailPage = lazy(() => import('./admin/pages/EmailPage'));
 const Protected = lazy(() => import('./admin/AdminLayout').then((m) => ({ default: m.Protected })));
 
 const AdminRoot = () => <AuthProvider><Outlet /></AuthProvider>;
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="seo" element={<SettingsPage kind="seo" />} />
               <Route path="settings" element={<SettingsPage kind="settings" />} />
               <Route path="media" element={<MediaPage />} />
+              <Route path="email" element={<EmailPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path=":resource" element={<ResourcePage />} />
             </Route>

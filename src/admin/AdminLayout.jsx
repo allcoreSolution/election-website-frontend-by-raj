@@ -5,7 +5,7 @@ import {
   Mail, CalendarCheck, MessageSquareQuote, PenSquare, Image, Search, 
   Settings, UserCircle, LogOut, Menu, X, ExternalLink, ChevronRight,
   Home, PanelLeftClose, PanelLeft, ShieldCheck, ChevronDown, KeyRound,
-  Sparkles, Bell
+  Sparkles, Bell, Send
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
@@ -20,6 +20,7 @@ const nav = [
   ['/admin/applications', 'Job Applications', FileText],
   ['/admin/contacts', 'Contact Inquiries', Mail],
   ['/admin/consultations', 'Consultations', CalendarCheck],
+  ['/admin/email', 'Email Center', Send],
   ['/admin/testimonials', 'Testimonials', MessageSquareQuote],
   ['/admin/content', 'Website Content', PenSquare],
   ['/admin/media', 'Media Library', Image],
