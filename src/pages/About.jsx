@@ -17,6 +17,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import { PageHero, PageStatsStrip, Section, Seo, Skeleton, Reveal } from '../components/common/ui';
+import ServiceCard from '../components/cards/ServiceCard';
 import { useSettings } from '../context/SettingsContext';
 import { useLang } from '../utils/i18n';
 import useFetch from '../hooks/useFetch';
@@ -27,7 +28,9 @@ export default function About() {
   const { t, lang } = useLang();
   const isHi = lang === 'hi';
   const team = useFetch('/team?limit=50');
+  const services = useFetch('/services?limit=20');
   const leaders = team.data?.items?.filter((m) => m.leadership) || [];
+  const serviceList = services.data?.items || [];
 
   const divisions = [
     {
@@ -290,8 +293,49 @@ export default function About() {
         </div>
       </Section>
 
+      {/* Our Election Services Section */}
+      <Section
+        id="about-services"
+        className="bg-slate-50"
+        title={isHi ? "हमारी संपूर्ण चुनावी सेवाएं" : "Our Full-Spectrum Election Services"}
+        sub={
+          isHi
+            ? "लोकसभा व विधानसभा से लेकर ग्राम पंचायत (सरपंच, प्रधान, बीडीसी व जिला पंचायत) चुनावों तक — शोध, डिजिटल व ज़मीनी जीत की पूरी तैयारी।"
+            : "From Lok Sabha & Vidhan Sabha to Gram Panchayat, Sarpanch, BDC, and Village-level local body elections — end-to-end research, digital, and ground execution."
+        }
+      >
+        {services.loading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-72" />)}
+          </div>
+        ) : serviceList.length > 0 ? (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {serviceList.map((s) => (
+                <Reveal key={s._id}>
+                  <ServiceCard s={s} />
+                </Reveal>
+              ))}
+            </div>
+            <div className="mt-10 text-center">
+              <Link to="/services" className="btn btn-primary px-7 py-3.5 shadow-lg shadow-orange/20">
+                <span>{isHi ? "सभी सेवाएं विस्तार से देखें" : "Explore All Services in Detail"}</span>
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          </>
+        ) : (
+          <div className="text-center py-10">
+            <Link to="/services" className="btn btn-primary">
+              <span>{isHi ? "हमारी सेवाएं देखें" : "Explore Services"}</span>
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+        )}
+      </Section>
+
       {/* Core Values Section */}
-      <Section title={isHi ? "हमारे अटल बुनियादी मूल्य" : "Our Non-Negotiable Core Values"} sub={isHi ? "नैतिक आधारशिला जो भारतीय राजनीति में हमारी प्रतिष्ठा को परिभाषित करती है।" : "The ethical bedrock that defines our reputation across Indian politics."} className="bg-slate-50">
+      <Section title={isHi ? "हमारे अटल बुनियादी मूल्य" : "Our Non-Negotiable Core Values"} sub={isHi ? "नैतिक आधारशिला जो भारतीय राजनीति में हमारी प्रतिष्ठा को परिभाषित करती है।" : "The ethical bedrock that defines our reputation across Indian politics."} className="bg-white">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {values.map(([h, p], i) => (
             <Reveal key={h} delay={i * 0.06}>
@@ -313,7 +357,7 @@ export default function About() {
       </Section>
 
       {/* Leadership Section */}
-      <Section title={isHi ? "रणनीतिक नेतृत्व व सलाहकार मंडल" : "Strategic Leadership & Advisory"} sub={isHi ? "अनुभवी अभियान विशेषज्ञों, चुनाव विश्लेषकों और रणनीतिज्ञों द्वारा संचालित।" : "Steered by accomplished campaign veterans, psephologists, and technology strategists."} className="bg-white">
+      <Section title={isHi ? "रणनीतिक नेतृत्व व सलाहकार मंडल" : "Strategic Leadership & Advisory"} sub={isHi ? "अनुभवी अभियान विशेषज्ञों, चुनाव विश्लेषकों और रणनीतिज्ञों द्वारा संचालित।" : "Steered by accomplished campaign veterans, psephologists, and technology strategists."} className="bg-slate-50">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {team.loading ? (
             Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64" />)

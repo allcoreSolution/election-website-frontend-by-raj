@@ -29,10 +29,10 @@ import {
 } from '../utils/serviceTranslations';
 
 const categories = [
-  { id: 'all', label: 'All Services (12)', labelHi: 'सभी 12 सेवाएं' },
+  { id: 'all', label: 'All Services', labelHi: 'सभी सेवाएं' },
   { id: 'research', label: 'Research & Data', labelHi: 'शोध एवं डेटा', keywords: ['research', 'survey', 'analysis'] },
   { id: 'strategy', label: 'Strategy & Narrative', labelHi: 'रणनीति व विमर्श', keywords: ['strategy', 'communication', 'creative', 'compliance'] },
-  { id: 'ground', label: 'Ground Cadre & Booth', labelHi: 'ज़मीनी कैडर व बूथ', keywords: ['ground', 'event', 'rally', 'volunteer', 'booth', 'election-day'] },
+  { id: 'ground', label: 'Ground Cadre & Village', labelHi: 'ज़मीनी कैडर व ग्राम चुनाव', keywords: ['ground', 'event', 'rally', 'volunteer', 'booth', 'election-day', 'village', 'gram', 'panchayat'] },
   { id: 'digital', label: 'Digital & Media', labelHi: 'डिजिटल व मीडिया', keywords: ['digital', 'media', 'social', 'production'] }
 ];
 
@@ -275,10 +275,10 @@ export default function Services() {
             <div className="mt-16">
               <div className="max-w-2xl mx-auto text-center mb-8">
                 <h3 className="text-2xl sm:text-3xl font-extrabold font-heading text-navy">
-                  {isHi ? "सभी 12 अभियान विभाग" : "All 12 Campaign Verticals"}
+                  {isHi ? `सभी ${items.length || 13} अभियान विभाग` : `All ${items.length || 13} Campaign Verticals`}
                 </h3>
                 <p className="text-xs sm:text-sm text-muted mt-1">
-                  {isHi ? "भारतीय चुनावों के प्रत्येक स्तर के लिए विशेष रूप से डिज़ाइन की गई क्षमताएं।" : "Explore individual capabilities designed for multi-tiered Indian elections."}
+                  {isHi ? "लोकसभा, विधानसभा से लेकर ग्राम पंचायत चुनावों तक के लिए विशेष रूप से डिज़ाइन की गई सेवाएं।" : "Explore capabilities built for Lok Sabha, Vidhan Sabha, Municipal & Village Panchayat elections."}
                 </p>
 
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
@@ -292,7 +292,9 @@ export default function Services() {
                           : 'bg-white text-slate-600 border border-slate-200 hover:border-orange'
                       }`}
                     >
-                      {isHi ? c.labelHi : c.label}
+                      {c.id === 'all'
+                        ? (isHi ? `सभी ${items.length || 13} सेवाएं` : `All Services (${items.length || 13})`)
+                        : (isHi ? c.labelHi : c.label)}
                     </button>
                   ))}
                 </div>
@@ -314,7 +316,7 @@ export default function Services() {
       {/* The 360° Integration Flywheel */}
       <Section 
         className="bg-white" 
-        title={isHi ? "12 विभाग एक साथ कैसे काम करते हैं" : "How the 12 Verticals Integrate"} 
+        title={isHi ? `सभी ${items.length || 13} विभाग एक साथ कैसे काम करते हैं` : `How Our ${items.length || 13} Verticals Integrate`} 
         sub={isHi ? "कोई भी विभाग अकेला काम नहीं करता। वास्तविक चुनाव तब जीते जाते हैं जब डेटा, डिजिटल और ज़मीनी कार्यकर्ता एक साथ जुटते हैं।" : "No vertical operates alone. Real campaigns win when data, digital and ground converge."}
       >
         <div className="grid gap-6 md:grid-cols-4">
