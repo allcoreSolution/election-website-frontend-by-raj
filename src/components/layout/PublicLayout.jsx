@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, Linkedin, Twitter, Menu, X, ChevronDown, CalendarCheck } from 'lucide-react';
@@ -14,37 +15,57 @@ const socials = [['facebook', Facebook], ['instagram', Instagram], ['youtube', Y
 function TopBar() {
   const { site } = useSettings();
   const { lang, setLang } = useLang();
+
+  const tickerItems = (keyPrefix) => (
+    <div key={keyPrefix} className="flex shrink-0 items-center gap-6 pr-6 whitespace-nowrap">
+      {site.phone && (
+        <a href={`tel:${site.phone}`} className="flex items-center gap-1.5 hover:text-orange transition">
+          <Phone size={12} className="text-orange shrink-0" />
+          <span>{site.phone}</span>
+        </a>
+      )}
+      <span className="h-1 w-1 rounded-full bg-orange/70 shrink-0" aria-hidden="true" />
+      {site.email && (
+        <a href={`mailto:${site.email}`} className="flex items-center gap-1.5 hover:text-orange transition">
+          <Mail size={12} className="text-orange shrink-0" />
+          <span>{site.email}</span>
+        </a>
+      )}
+      <span className="h-1 w-1 rounded-full bg-orange/70 shrink-0" aria-hidden="true" />
+      {site.address && (
+        <span className="flex items-center gap-1.5">
+          <MapPin size={12} className="text-orange shrink-0" />
+          <span>{site.address}</span>
+        </span>
+      )}
+      <span className="h-1 w-1 rounded-full bg-orange/70 shrink-0" aria-hidden="true" />
+    </div>
+  );
+
   return (
-    <div className="bg-[#071a35] text-[11px] sm:text-xs text-slate-200 border-b border-white/10">
-      <div className="container-x flex flex-wrap items-center justify-between gap-2 py-1 sm:py-1.5">
-        <div className="flex flex-wrap gap-x-5 gap-y-0.5">
-          {site.phone && (
-            <a href={`tel:${site.phone}`} className="flex items-center gap-1.5 hover:text-orange transition">
-              <Phone size={12} className="text-orange" />
-              <span>{site.phone}</span>
-            </a>
-          )}
-          {site.email && (
-            <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 sm:flex hover:text-orange transition">
-              <Mail size={12} className="text-orange" />
-              <span>{site.email}</span>
-            </a>
-          )}
-          {site.address && (
-            <span className="hidden items-center gap-1.5 md:flex">
-              <MapPin size={12} className="text-orange" />
-              <span>{site.address}</span>
-            </span>
-          )}
+    <div className="bg-[#071a35] text-[11px] sm:text-xs text-slate-200 border-b border-white/10 overflow-hidden">
+      <div className="container-x flex items-center justify-between gap-2 py-1.5">
+        {/* Continuous Running Contact Info Marquee */}
+        <div className="relative flex-1 min-w-0 overflow-hidden">
+          <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-4 bg-gradient-to-r from-[#071a35] to-transparent" />
+          <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-6 bg-gradient-to-l from-[#071a35] to-transparent" />
+          <div className="animate-marquee-topbar items-center">
+            {tickerItems('tb-1')}
+            {tickerItems('tb-2')}
+          </div>
         </div>
-        <div className="flex items-center gap-2.5">
-          {socials.filter(([k]) => site[k]).map(([k, I]) => (
-            <a key={k} href={site[k]} target="_blank" rel="noreferrer" aria-label={k} className="hover:text-orange transition"><I size={13} /></a>
-          ))}
+
+        {/* Fixed Language Switch & Social Links */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5 pl-2 bg-[#071a35] z-20">
+          <div className="hidden sm:flex items-center gap-2">
+            {socials.filter(([k]) => site[k]).map(([k, I]) => (
+              <a key={k} href={site[k]} target="_blank" rel="noreferrer" aria-label={k} className="hover:text-orange transition"><I size={13} /></a>
+            ))}
+          </div>
           <span className="hidden h-3.5 w-px bg-white/20 sm:block" />
-          <button onClick={() => setLang('hi')} className={`hover:text-orange transition ${lang === 'hi' ? 'font-bold text-orange' : ''}`}>हिंदी</button>
+          <button type="button" onClick={() => setLang('hi')} className={`hover:text-orange transition whitespace-nowrap ${lang === 'hi' ? 'font-bold text-orange' : ''}`}>हिंदी</button>
           <span className="text-white/40">|</span>
-          <button onClick={() => setLang('en')} className={`hover:text-orange transition ${lang === 'en' ? 'font-bold text-orange' : ''}`}>English</button>
+          <button type="button" onClick={() => setLang('en')} className={`hover:text-orange transition whitespace-nowrap ${lang === 'en' ? 'font-bold text-orange' : ''}`}>English</button>
         </div>
       </div>
     </div>
@@ -59,9 +80,58 @@ function Navbar() {
   const { data } = useFetch('/services?limit=20');
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); setDd(false); }, [pathname]);
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+    document.body.style.overflow = '';
+  }, [open]);
   const cls = ({ isActive }) => `border-b-2 py-4 text-[13.5px] sm:text-[14px] font-medium transition ${isActive ? 'border-orange text-orange font-bold' : 'border-transparent hover:text-orange'}`;
   
+  const mobileDrawer = typeof document !== 'undefined' ? createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ x: '100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '100%' }}
+          transition={{ type: 'tween', duration: 0.25 }}
+          className="fixed inset-0 z-[999] flex flex-col overflow-y-auto bg-white p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+            <img
+              src={assetUrl(site.logo || '/matshakti-logo-light.png')}
+              alt={site.name || 'MatShakti'}
+              className="h-12 w-auto max-w-[220px] object-contain"
+            />
+            <button type="button" className="rounded-lg border border-slate-300 p-2 text-navy hover:bg-slate-100" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
+          </div>
+          <nav className="flex flex-col" aria-label="Mobile Navigation">
+            {links.map(([to, k]) => (
+              <NavLink
+                key={k}
+                to={to}
+                end={to === '/'}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) => `border-b border-slate-100 py-3.5 text-lg font-semibold ${isActive ? 'text-orange' : 'text-navy'}`}
+              >
+                {t(k)}
+              </NavLink>
+            ))}
+          </nav>
+          <Link to="/book-consultation" onClick={() => setOpen(false)} className="btn btn-primary mt-6"><CalendarCheck size={18} />{t('book')}</Link>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  ) : null;
+
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-2xs">
       <div className="container-x flex h-[64px] sm:h-[72px] items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label={`${site.name || 'MatShakti'} home`}>
@@ -91,26 +161,11 @@ function Navbar() {
           )}
         </nav>
         <Link to="/book-consultation" className="btn btn-primary py-2 px-4 text-xs font-bold shadow-md shadow-orange/20 hover:shadow-orange/30 hover:-translate-y-0.5 transition hidden lg:inline-flex"><CalendarCheck size={15} />{t('book')}</Link>
-        <button className="rounded-lg border border-slate-300 p-1.5 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={18} /></button>
+        <button type="button" className="rounded-lg border border-slate-300 p-2 text-navy lg:hidden hover:bg-slate-50" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}
-            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white p-6" role="dialog" aria-modal="true" aria-label="Menu">
-            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <img
-                src={assetUrl(site.logo || '/matshakti-logo-light.png')}
-                alt={site.name || 'MatShakti'}
-                className="h-12 w-auto max-w-[220px] object-contain"
-              />
-              <button className="rounded-lg border border-slate-300 p-2" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
-            </div>
-            {links.map(([to, k]) => <NavLink key={k} to={to} end={to === '/'} className={({ isActive }) => `border-b border-slate-100 py-3 text-xl font-semibold ${isActive ? 'text-orange' : ''}`}>{t(k)}</NavLink>)}
-            <Link to="/book-consultation" className="btn btn-primary mt-6"><CalendarCheck size={18} />{t('book')}</Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </header>
+    {mobileDrawer}
+    </>
   );
 }
 

@@ -54,7 +54,15 @@
   will-change: transform;
 }
 
-.animate-marquee:hover {
+.animate-marquee-topbar {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover,
+.animate-marquee-topbar:hover {
   animation-play-state: paused;
 }
 
