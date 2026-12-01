@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   Mail, Send, Eye, Copy, CheckCircle2, AlertTriangle,
-  Smartphone, Monitor, Sparkles, UserCheck, FileCode2
+  Smartphone, Monitor, Sparkles, UserCheck, FileCode2,
+  Settings2, Save, ShieldCheck, ChevronDown, ChevronUp, Wifi
 } from 'lucide-react';
 import api, { errMsg } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -46,14 +47,43 @@ const PRESETS = [
   },
 ];
 
+const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  MailApp.sendEmail({
+    to: d.to,
+    subject: d.subject,
+    htmlBody: d.html,
+    name: d.senderName || 'MatShakti'
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
 export default function EmailPage() {
   const toast = useToast();
   const { site } = useSettings();
   const [status, setStatus] = useState(null);
   const [leads, setLeads] = useState([]);
   const [sending, setSending] = useState(false);
+  const [savingCfg, setSavingCfg] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [previewHtml, setPreviewHtml] = useState('');
   const [viewMode, setViewMode] = useState('desktop');
+
+  const [cfg, setCfg] = useState({
+    provider: 'smtp',
+    senderName: 'MatShakti',
+    senderEmail: '',
+    notifyEmail: '',
+    smtpHost: 'smtp.gmail.com',
+    smtpPort: 587,
+    smtpUser: '',
+    smtpPass: '',
+    apiKey: '',
+    webhookUrl: '',
+  });
 
   const [form, setForm] = useState({
     to: '',
@@ -66,8 +96,26 @@ export default function EmailPage() {
     ctaUrl: typeof window !== 'undefined' ? `${window.location.origin}/book-consultation` : '',
   });
 
+  const applyStatusToState = (d) => {
+    if (!d) return;
+    setStatus(d);
+    setCfg((prev) => ({
+      ...prev,
+      provider: d.provider || 'smtp',
+      senderName: d.senderName || site?.name || 'MatShakti',
+      senderEmail: d.senderEmail || site?.email || '',
+      notifyEmail: d.notifyEmail || site?.email || '',
+      smtpHost: d.smtpHost || 'smtp.gmail.com',
+      smtpPort: d.smtpPort || 587,
+      smtpUser: d.smtpUser || '',
+      webhookUrl: d.webhookUrl || '',
+      smtpPass: '',
+      apiKey: '',
+    }));
+  };
+
   useEffect(() => {
-    api.get('/email/status').then((r) => setStatus(r.data)).catch(() => {});
+    api.get('/email/status').then((r) => applyStatusToState(r.data)).catch(() => {});
     Promise.all([
       api.get('/contacts?limit=20').catch(() => ({ data: { items: [] } })),
       api.get('/consultations?limit=20').catch(() => ({ data: { items: [] } })),
@@ -119,24 +167,57 @@ export default function EmailPage() {
     }));
   };
 
-  const copyHtml = async () => {
-    if (!previewHtml) return;
+  const copyText = async (text, label) => {
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(previewHtml);
-      toast.success('MatShakti HTML email page copied to clipboard!');
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copied to clipboard!`);
     } catch {
       toast.error('Copy failed');
+    }
+  };
+
+  const saveEmailConfig = async (e) => {
+    e.preventDefault();
+    setSavingCfg(true);
+    setSendError('');
+    try {
+      const r = await api.put('/email/config', cfg);
+      applyStatusToState(r.data);
+      toast.success(r.data?.message || 'Email settings saved successfully!', { title: 'Settings Saved' });
+    } catch (err) {
+      toast.error(errMsg(err), { title: 'Save Failed' });
+    } finally {
+      setSavingCfg(false);
+    }
+  };
+
+  const testConnection = async () => {
+    setVerifying(true);
+    setSendError('');
+    try {
+      const r = await api.post('/email/verify');
+      toast.success(r.data?.message || 'Mailer connection verified!', { title: 'Connection Verified' });
+    } catch (err) {
+      const msg = errMsg(err);
+      setSendError(msg);
+      toast.error(msg, { title: 'Connection Issue' });
+    } finally {
+      setVerifying(false);
     }
   };
 
   const handleSend = async (e) => {
     e.preventDefault();
     setSending(true);
+    setSendError('');
     try {
       const r = await api.post('/email/send', form);
       toast.success(r.data?.message || 'Branded email sent successfully!', { title: 'Email Dispatched' });
     } catch (err) {
-      toast.error(errMsg(err), { title: 'Email Not Sent' });
+      const msg = errMsg(err);
+      setSendError(msg);
+      toast.error(msg, { title: 'Email Not Sent' });
     } finally {
       setSending(false);
     }
@@ -154,18 +235,31 @@ export default function EmailPage() {
             {site?.name || 'MatShakti'} Branded Email Studio
           </h1>
           <p className="text-sm text-muted">
-            Compose, preview, and send official {site?.name || 'MatShakti'}-branded HTML emails to candidates, leads, and campaign teams.
+            Configure Gmail / HTTPS delivery, preview the official {site?.name || 'MatShakti'} email page, and send branded emails.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={copyHtml} className="btn btn-ghost text-xs py-2 px-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowConfig((v) => !v)}
+            className="btn btn-navy text-xs py-2 px-3.5"
+          >
+            <Settings2 size={14} />
+            <span>{showConfig ? 'Hide Mailer Settings' : 'Gmail & Mailer Settings'}</span>
+            {showConfig ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => copyText(previewHtml, 'MatShakti HTML email page')}
+            className="btn btn-ghost text-xs py-2 px-3.5"
+          >
             <Copy size={14} /> Copy Email HTML
           </button>
         </div>
       </div>
 
-      {/* SMTP Configuration Status Strip */}
+      {/* Mailer Status Strip */}
       {status && (
         <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
           status.configured
@@ -180,14 +274,200 @@ export default function EmailPage() {
             )}
             <div>
               <span className="font-bold">
-                {status.configured ? 'SMTP Mailer Connected:' : 'SMTP Delivery Not Configured Yet:'}
+                {status.configured ? `Mailer Active (${(status.provider || 'smtp').toUpperCase()}):` : 'Email Delivery Needs Setup:'}
               </span>{' '}
               {status.configured
-                ? `Sending as ${status.from}. Every form confirmation & admin email uses the MatShakti HTML Email Page.`
-                : 'Live MatShakti Email Page preview & HTML copy work right now. To deliver live emails, add SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASS in server/.env or Render Environment.'}
+                ? `Sending as ${status.from} | Admin alerts: ${status.notifyEmail}`
+                : 'Click "Gmail & Mailer Settings" above to save your Gmail / Brevo / Webhook details.'}
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={testConnection}
+            disabled={verifying}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-current/20 bg-white/80 px-3 py-1.5 text-[11px] font-bold hover:bg-white transition"
+          >
+            <Wifi size={13} />
+            {verifying ? 'Checking…' : 'Verify Connection'}
+          </button>
         </div>
+      )}
+
+      {/* Detailed Send/Connection Alert (e.g. Render SMTP port block guidance) */}
+      {sendError && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800" role="alert">
+          <AlertTriangle size={17} className="text-red-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="font-bold">Delivery Notice</div>
+            <div>{sendError}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Email / Gmail Settings Form (Saves directly to MongoDB!) */}
+      {showConfig && (
+        <form onSubmit={saveEmailConfig} className="card space-y-5 border-orange/30 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-navy flex items-center gap-2">
+                <ShieldCheck size={17} className="text-orange" /> Save Mailer &amp; Gmail Configuration
+              </h2>
+              <p className="text-xs text-muted mt-0.5">
+                Saved securely in MongoDB. Note: Render Free servers block outbound SMTP ports (465/587) — use <strong>Google Apps Script</strong> or <strong>Brevo/Resend HTTPS API</strong> for 100% live Render delivery!
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCfg((c) => ({ ...c, provider: 'smtp', smtpHost: 'smtp.gmail.com', smtpPort: 587 }))}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-navy hover:border-orange"
+            >
+              Fill Gmail SMTP Defaults
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-4">
+            <div>
+              <label className="label text-xs">Delivery Mode</label>
+              <select
+                className="input"
+                value={cfg.provider}
+                onChange={(e) => setCfg((c) => ({ ...c, provider: e.target.value }))}
+              >
+                <option value="webhook">Gmail Apps Script (HTTPS - Free on Render)</option>
+                <option value="brevo">Brevo HTTPS API (Free 300/day on Render)</option>
+                <option value="resend">Resend HTTPS API (Free on Render)</option>
+                <option value="smtp">Gmail / Custom SMTP (Local / Paid Host)</option>
+              </select>
+            </div>
+            <div>
+              <label className="label text-xs">Sender Name</label>
+              <input
+                className="input"
+                value={cfg.senderName}
+                onChange={(e) => setCfg((c) => ({ ...c, senderName: e.target.value }))}
+                placeholder="MatShakti"
+              />
+            </div>
+            <div>
+              <label className="label text-xs">Sender Email (From)</label>
+              <input
+                type="email"
+                className="input"
+                value={cfg.senderEmail}
+                onChange={(e) => setCfg((c) => ({ ...c, senderEmail: e.target.value }))}
+                placeholder="matshakti@gmail.com"
+              />
+            </div>
+            <div>
+              <label className="label text-xs">Admin Alert Email (Notify)</label>
+              <input
+                type="email"
+                className="input"
+                value={cfg.notifyEmail}
+                onChange={(e) => setCfg((c) => ({ ...c, notifyEmail: e.target.value }))}
+                placeholder="matshakti@gmail.com"
+              />
+            </div>
+          </div>
+
+          {cfg.provider === 'smtp' && (
+            <div className="grid gap-4 sm:grid-cols-4 rounded-xl bg-slate-50 p-4 border border-slate-200">
+              <div>
+                <label className="label text-xs">SMTP Host</label>
+                <input
+                  className="input"
+                  value={cfg.smtpHost}
+                  onChange={(e) => setCfg((c) => ({ ...c, smtpHost: e.target.value }))}
+                  placeholder="smtp.gmail.com"
+                />
+              </div>
+              <div>
+                <label className="label text-xs">SMTP Port</label>
+                <input
+                  type="number"
+                  className="input"
+                  value={cfg.smtpPort}
+                  onChange={(e) => setCfg((c) => ({ ...c, smtpPort: Number(e.target.value) || 587 }))}
+                />
+              </div>
+              <div>
+                <label className="label text-xs">Gmail / SMTP Username</label>
+                <input
+                  className="input"
+                  value={cfg.smtpUser}
+                  onChange={(e) => setCfg((c) => ({ ...c, smtpUser: e.target.value }))}
+                  placeholder="yourgmail@gmail.com"
+                />
+              </div>
+              <div>
+                <label className="label text-xs">
+                  App Password {status?.hasPassword ? '(Saved — leave blank to keep)' : ''}
+                </label>
+                <input
+                  type="password"
+                  className="input"
+                  value={cfg.smtpPass}
+                  onChange={(e) => setCfg((c) => ({ ...c, smtpPass: e.target.value }))}
+                  placeholder={status?.hasPassword ? '••••••••••••' : '16-char Google App Password'}
+                />
+              </div>
+            </div>
+          )}
+
+          {(cfg.provider === 'brevo' || cfg.provider === 'resend') && (
+            <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
+              <label className="label text-xs">
+                {cfg.provider === 'brevo' ? 'Brevo API Key (xkeysib-...)' : 'Resend API Key (re_...)'}{' '}
+                {status?.hasApiKey ? '(Saved — leave blank to keep)' : ''}
+              </label>
+              <input
+                type="password"
+                className="input"
+                value={cfg.apiKey}
+                onChange={(e) => setCfg((c) => ({ ...c, apiKey: e.target.value }))}
+                placeholder={status?.hasApiKey ? '••••••••••••' : 'Paste HTTPS API key here'}
+              />
+            </div>
+          )}
+
+          {cfg.provider === 'webhook' && (
+            <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-3">
+              <div>
+                <label className="label text-xs">Google Apps Script Web App URL (Sends via Your Own Gmail!)</label>
+                <input
+                  type="url"
+                  className="input"
+                  value={cfg.webhookUrl}
+                  onChange={(e) => setCfg((c) => ({ ...c, webhookUrl: e.target.value }))}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                />
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-white p-3 text-[11px] text-slate-600 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-navy">Quick Setup (script.google.com ➔ New Project ➔ Deploy as Web App ➔ Anyone):</span>
+                  <button
+                    type="button"
+                    onClick={() => copyText(APPS_SCRIPT_SNIPPET, 'Google Apps Script code')}
+                    className="text-orange font-bold hover:underline"
+                  >
+                    Copy Script
+                  </button>
+                </div>
+                <pre className="overflow-x-auto rounded bg-slate-900 p-2 text-[10px] text-slate-100">{APPS_SCRIPT_SNIPPET}</pre>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onClick={testConnection} disabled={verifying} className="btn btn-ghost">
+              <Wifi size={15} /> {verifying ? 'Testing…' : 'Verify Connection'}
+            </button>
+            <button type="submit" disabled={savingCfg} className="btn btn-primary">
+              <Save size={15} /> {savingCfg ? 'Saving…' : 'Save Email Settings'}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Main Split Studio: Compose Form (Left) + Live Email Page Preview (Right) */}

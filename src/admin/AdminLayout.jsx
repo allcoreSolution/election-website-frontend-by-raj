@@ -143,7 +143,7 @@ function AdminLayout() {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-semibold text-white">{admin?.name || 'Janmat Admin'}</div>
+              <div className="truncate text-xs font-semibold text-white">{admin?.name || 'MatShakti Admin'}</div>
               <div className="text-[10px] text-slate-400 truncate">{admin?.role || 'Super Admin'}</div>
             </div>
             <ChevronRight size={13} className="text-slate-400" />

@@ -179,7 +179,7 @@ export default function ProfilePage() {
             {/* Identity Texts */}
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">{admin?.name || 'Janmat Admin'}</h2>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">{admin?.name || 'MatShakti Admin'}</h2>
                 <span className="rounded-md bg-orange/20 px-2 py-0.5 text-[10px] font-bold text-orange border border-orange/30">
                   {admin?.role || 'Super Administrator'}
                 </span>
