@@ -61,6 +61,7 @@ function ApplyModal({ job, onClose }) {
   const toast = useToast();
   const { lang } = useLang();
   const isHi = lang === 'hi';
+  const [submittedName, setSubmittedName] = useState('');
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm();
   const resumeFile = watch('resume');
 
@@ -78,8 +79,11 @@ function ApplyModal({ job, onClose }) {
 
     try { 
       await api.post('/applications', fd); 
-      toast.success(isHi ? 'आपका आवेदन वॉर रूम में दर्ज हो गया है! हमारी भर्ती टीम जल्द आपसे संपर्क करेगी।' : 'Your application has been submitted to the war room! Our recruitment lead will connect soon.'); 
-      onClose(); 
+      setSubmittedName(d.name || '');
+      toast.success(
+        isHi ? 'आपका आवेदन वॉर रूम में दर्ज हो गया है! हमारी भर्ती टीम जल्द आपसे संपर्क करेगी।' : 'Your application has been submitted to the war room! Our recruitment lead will connect soon.',
+        { title: isHi ? 'आवेदन सफलतापूर्वक जमा!' : 'Application Submitted' }
+      ); 
     }
     catch (e) { 
       toast.error(errMsg(e)); 
@@ -112,6 +116,26 @@ function ApplyModal({ job, onClose }) {
           </div>
         </div>
 
+        {submittedName ? (
+          <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/40 p-6 sm:p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
+              <CheckCircle2 size={30} />
+            </div>
+            <h3 className="mt-4 text-xl font-bold font-heading text-navy">
+              {isHi ? 'आपका आवेदन सफलतापूर्वक जमा हो गया!' : 'Application Submitted Successfully!'}
+            </h3>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              {isHi
+                ? `धन्यवाद ${submittedName}, "${jobTitle}" पद के लिए आपका आवेदन और रिज्यूमे वॉर रूम भर्ती डेस्क पर प्राप्त हो गया है।`
+                : `Thank you ${submittedName}. Your application and resume for "${jobTitle}" have been saved with our war room recruitment desk.`}
+            </p>
+            <div className="mt-6">
+              <button type="button" onClick={onClose} className="btn btn-primary px-8">
+                {isHi ? 'ठीक है, बंद करें' : 'Done'}
+              </button>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
           <Honeypot register={register} />
           
@@ -206,6 +230,7 @@ function ApplyModal({ job, onClose }) {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

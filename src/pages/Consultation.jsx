@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarCheck } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
 import { PageHero, PageStatsStrip, Section, Seo, Field } from '../components/common/ui';
 import Honeypot from '../components/forms/Honeypot';
 import { rules } from '../components/forms/rules';
 import { useToast } from '../context/ToastContext';
 import { useLang } from '../utils/i18n';
+import { getServiceTitle } from '../utils/serviceTranslations';
 import useFetch from '../hooks/useFetch';
 import api, { errMsg } from '../services/api';
 
@@ -16,6 +18,7 @@ export default function Consultation() {
   const toast = useToast();
   const { lang } = useLang();
   const isHi = lang === 'hi';
+  const [submitted, setSubmitted] = useState(null);
   const { data } = useFetch('/services?limit=50');
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({ defaultValues: { service: params.get('service') || '' } });
   const today = new Date().toISOString().slice(0, 10);
@@ -23,7 +26,11 @@ export default function Consultation() {
   const submit = async (d) => {
     try { 
       await api.post('/consultations', d); 
-      toast.success(isHi ? 'परामर्श अनुरोध प्राप्त हुआ। हम शीघ्र ही समय की पुष्टि करेंगे।' : 'Consultation request received. We will confirm the slot shortly.'); 
+      setSubmitted({ name: d.name, service: d.service, date: d.date, time: d.time });
+      toast.success(
+        isHi ? 'परामर्श अनुरोध प्राप्त हुआ। हम शीघ्र ही समय की पुष्टि करेंगे।' : 'Consultation request received. We will confirm the slot shortly.',
+        { title: isHi ? 'परामर्श स्लॉट अनुरोध दर्ज!' : 'Consultation Request Sent' }
+      ); 
       reset(); 
     } catch (e) { 
       toast.error(errMsg(e)); 
@@ -50,6 +57,47 @@ export default function Consultation() {
         { value: '4 Hours', label: isHi ? 'त्वरित पुष्टि समय' : 'Fast War Room Confirmation' },
       ]} />
       <Section>
+        {submitted ? (
+          <div className="card mx-auto max-w-2xl border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/40 p-8 sm:p-10 text-center shadow-lg">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
+              <CheckCircle2 size={34} />
+            </div>
+            <h2 className="mt-5 text-2xl font-bold font-heading text-navy">
+              {isHi ? 'परामर्श स्लॉट अनुरोध दर्ज हो गया है!' : 'Consultation Request Confirmed!'}
+            </h2>
+            <p className="mt-2.5 text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+              {isHi
+                ? `धन्यवाद ${submitted.name}, आपका रणनीतिक परामर्श अनुरोध सफलतापूर्वक सहेजा गया है। हमारे वरिष्ठ समन्वयक शीघ्र ही आपके स्लॉट की पुष्टि करेंगे।`
+                : `Thank you ${submitted.name}. Your strategy consultation slot has been logged. Our coordinator will confirm your briefing shortly.`}
+            </p>
+            <div className="mt-6 grid gap-3 rounded-xl border border-emerald-200/80 bg-white p-4 text-left text-xs sm:grid-cols-3">
+              <div>
+                <span className="text-slate-400 uppercase font-semibold block">{isHi ? 'सेवा' : 'Service'}</span>
+                <span className="mt-0.5 block font-bold text-navy">{getServiceTitle({ title: submitted.service }, lang)}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 uppercase font-semibold block">{isHi ? 'तारीख' : 'Preferred Date'}</span>
+                <span className="mt-0.5 block font-bold text-navy">{submitted.date}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 uppercase font-semibold block">{isHi ? 'समय' : 'Time Slot'}</span>
+                <span className="mt-0.5 flex items-center gap-1 font-bold text-orange"><Clock size={12} /> {submitted.time}</span>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/70 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                <ShieldCheck size={14} /> {isHi ? '100% एनडीए संरक्षित' : '100% NDA Protected'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSubmitted(null)}
+                className="btn btn-navy px-6 py-2.5 text-sm"
+              >
+                {isHi ? 'एक और परामर्श बुक करें' : 'Book Another Slot'}
+              </button>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit(submit)} noValidate className="card relative mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
           <Honeypot register={register} />
           <Field label={isHi ? "पूरा नाम *" : "Full name *"} error={errors.name?.message}>
@@ -67,7 +115,7 @@ export default function Consultation() {
           <Field label={isHi ? "अपेक्षित सेवा *" : "Required service *"} error={errors.service?.message} className="sm:col-span-2">
             <select className="input" {...register('service', { required: isHi ? 'कृपया एक सेवा चुनें' : 'Select a service' })}>
               <option value="">{isHi ? "सेवा चुनें" : "Select a service"}</option>
-              {data?.items?.map((s) => <option key={s._id}>{s.title}</option>)}
+              {data?.items?.map((s) => <option key={s._id} value={s.title}>{getServiceTitle(s, lang)}</option>)}
             </select>
           </Field>
           <Field label={isHi ? "पसंदीदा तारीख *" : "Preferred date *"} error={errors.date?.message}>
@@ -89,6 +137,7 @@ export default function Consultation() {
             </button>
           </div>
         </form>
+        )}
       </Section>
     </>
   );

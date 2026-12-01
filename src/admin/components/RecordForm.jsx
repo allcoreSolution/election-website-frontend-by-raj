@@ -32,8 +32,10 @@ export default function RecordForm({ cfg, record, onClose, onSaved }) {
       body[f.name] = v;
     });
     try {
+      const entityName = cfg.title.replace(/s$/, '');
       if (isNew) await api.post(cfg.endpoint, body); else await api.put(`${cfg.endpoint}/${record._id}`, body);
-      toast.success('Saved'); onSaved();
+      toast.success(`${entityName} ${isNew ? 'added' : 'updated'} successfully!`);
+      onSaved();
     } catch (e) { toast.error(errMsg(e)); }
   };
 

@@ -75,6 +75,7 @@ export default function Contact() {
   const isHi = lang === 'hi';
   const toast = useToast();
   const [openFaq, setOpenFaq] = useState(0);
+  const [submitted, setSubmitted] = useState(null);
 
   const subjects = isHi ? QUICK_SUBJECTS_HI : QUICK_SUBJECTS_EN;
   const faqs = isHi ? FAQS_HI : FAQS_EN;
@@ -88,7 +89,12 @@ export default function Contact() {
   const submit = async (d) => {
     try { 
       await api.post('/contacts', d); 
-      toast.success(isHi ? 'आपकी गोपनीय पूछताछ दर्ज कर ली गई है। हमारे वरिष्ठ रणनीतिकार 4 घंटे के भीतर आपसे संपर्क करेंगे।' : 'Your confidential inquiry has been logged in our war room. A senior strategist will reach out within 4 hours.'); 
+      const refId = `MS-${Date.now().toString().slice(-6)}`;
+      setSubmitted({ name: d.name, subject: d.subject, refId });
+      toast.success(
+        isHi ? 'आपकी गोपनीय पूछताछ दर्ज कर ली गई है। हमारे वरिष्ठ रणनीतिकार 4 घंटे के भीतर आपसे संपर्क करेंगे।' : 'Your confidential inquiry has been logged in our war room. A senior strategist will reach out within 4 hours.',
+        { title: isHi ? 'पूछताछ सफलतापूर्वक दर्ज!' : 'Inquiry Logged Successfully' }
+      ); 
       reset({
         name: '',
         email: '',
@@ -230,7 +236,36 @@ export default function Contact() {
                 </p>
               </div>
 
-              {/* Quick Subject Selectors */}
+              {submitted ? (
+                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/40 p-6 sm:p-8 text-center shadow-sm">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
+                    <CheckCircle2 size={30} />
+                  </div>
+                  <h4 className="mt-4 text-xl font-bold font-heading text-navy">
+                    {isHi ? 'आपकी पूछताछ सफलतापूर्वक दर्ज हो गई है!' : 'Confidential Inquiry Logged!'}
+                  </h4>
+                  <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                    {isHi
+                      ? `धन्यवाद ${submitted.name}, आपका संदेश ("${submitted.subject}") हमारे वॉर रूम डेस्क को प्राप्त हो गया है। हमारे वरिष्ठ रणनीतिकार 4 घंटे के भीतर संपर्क करेंगे।`
+                      : `Thank you ${submitted.name}. Your inquiry ("${submitted.subject}") has been safely received by our war room desk. A senior strategist will reach out within 4 hours.`}
+                  </p>
+                  <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-xs font-semibold text-emerald-800">
+                    <ShieldCheck size={14} className="text-emerald-600" />
+                    <span>{isHi ? `संदर्भ आईडी: ${submitted.refId}` : `Reference ID: ${submitted.refId}`}</span>
+                  </div>
+                  <div className="mt-6">
+                    <button
+                      type="button"
+                      onClick={() => setSubmitted(null)}
+                      className="btn btn-navy px-6 py-2.5 text-sm"
+                    >
+                      {isHi ? 'नई पूछताछ भेजें' : 'Send Another Inquiry'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Quick Subject Selectors */}
               <div className="mb-6">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
                   {isHi ? "प्राथमिक आवश्यकता / सेवा चुनें:" : "Select Primary Interest / Service Need:"}
@@ -331,6 +366,8 @@ export default function Contact() {
                   </button>
                 </div>
               </form>
+                </>
+              )}
             </div>
           </div>
 
