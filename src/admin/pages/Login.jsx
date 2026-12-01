@@ -51,7 +51,7 @@ export default function Login() {
             id="em"
             type="email"
             autoComplete="username"
-            placeholder="admin@janmat360.in"
+            placeholder="Enter admin email"
             className="input"
             {...register('email', { required: 'Email is required' })}
           />
