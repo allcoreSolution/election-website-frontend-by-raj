@@ -63,12 +63,12 @@ function Navbar() {
   
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-2xs">
-      <div className="container-x flex h-[56px] sm:h-[60px] items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group" aria-label={`${site.name || 'MatShakti'} home`}>
+      <div className="container-x flex h-[64px] sm:h-[72px] items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label={`${site.name || 'MatShakti'} home`}>
           <img
             src={assetUrl(site.logo || '/matshakti-logo-light.png')}
             alt={site.name || 'MatShakti'}
-            className="h-9 sm:h-10 md:h-11 w-auto max-w-[170px] sm:max-w-[210px] object-contain transition-transform group-hover:scale-105"
+            className="h-12 sm:h-14 md:h-[60px] w-auto max-w-[220px] sm:max-w-[270px] object-contain transition-transform group-hover:scale-105"
           />
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
@@ -101,7 +101,7 @@ function Navbar() {
               <img
                 src={assetUrl(site.logo || '/matshakti-logo-light.png')}
                 alt={site.name || 'MatShakti'}
-                className="h-9 w-auto max-w-[170px] object-contain"
+                className="h-12 w-auto max-w-[220px] object-contain"
               />
               <button className="rounded-lg border border-slate-300 p-2" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
             </div>
@@ -127,7 +127,7 @@ function Footer() {
             <img
               src={assetUrl(site.logo && site.logo !== '/matshakti-logo-light.png' ? site.logo : '/matshakti-logo-transparent.png')}
               alt={site.name || 'MatShakti'}
-              className="h-11 sm:h-12 w-auto max-w-[200px] object-contain transition-transform group-hover:scale-105"
+              className="h-14 sm:h-16 w-auto max-w-[250px] object-contain transition-transform group-hover:scale-105"
             />
           </Link>
           <p className="text-xs text-slate-400 leading-relaxed">
