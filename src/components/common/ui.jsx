@@ -112,24 +112,72 @@ export const PageStatsStrip = ({ stats = [] }) => {
   );
 };
 
-export function Seo({ page, title, description, image }) {
+export function Seo({ page, title, description, keywords, image }) {
   const { seo, site } = useSettings();
   const brandName = site?.name || 'MatShakti';
   const defaultBrandTitle = `${brandName} | Election Campaign Management`;
-  const t = title || seo[`${page}_title`] || seo.defaultTitle || defaultBrandTitle;
-  const d = description || seo[`${page}_desc`] || seo.defaultDescription || '';
-  const img = image || seo.ogImage || '';
+  const t = (page && seo[`${page}_title`]) || title || seo.defaultTitle || defaultBrandTitle;
+  const d = (page && seo[`${page}_desc`]) || description || seo.defaultDescription || '';
+  const k = (page && seo[`${page}_keywords`]) || keywords || seo.defaultKeywords || '';
+  const rawImg = image || seo.ogImage || '/matshakti-logo.png';
+  const img = rawImg.startsWith('http') ? rawImg : `${window.location.origin}${assetUrl(rawImg)}`;
 
   useEffect(() => {
     document.title = t;
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
     const set = (attr, key, val) => {
       if (!val) return;
       let el = document.head.querySelector(`meta[${attr}="${key}"]`);
       if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
       el.setAttribute('content', val);
     };
-    set('name', 'description', d); set('property', 'og:title', t); set('property', 'og:description', d);
-    set('property', 'og:image', img); set('property', 'og:url', window.location.href);
+
+    set('name', 'description', d);
+    if (k) set('name', 'keywords', k);
+    set('name', 'robots', 'index, follow');
+    set('property', 'og:type', 'website');
+    set('property', 'og:site_name', brandName);
+    set('property', 'og:title', t);
+    set('property', 'og:description', d);
+    set('property', 'og:image', img);
+    set('property', 'og:url', canonicalUrl);
+    set('name', 'twitter:card', 'summary_large_image');
+    set('name', 'twitter:title', t);
+    set('name', 'twitter:description', d);
+    set('name', 'twitter:image', img);
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
+
+    let ld = document.getElementById('matshakti-ld-json');
+    if (!ld) {
+      ld = document.createElement('script');
+      ld.id = 'matshakti-ld-json';
+      ld.type = 'application/ld+json';
+      document.head.appendChild(ld);
+    }
+    const sameAs = ['facebook', 'instagram', 'youtube', 'x', 'linkedin'].map((s) => site?.[s]).filter(Boolean);
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: brandName,
+      url: window.location.origin,
+      description: d || seo.defaultDescription || 'End-to-end election campaign management.',
+      telephone: site?.phone || '+91 98765 43210',
+      email: site?.email || 'info@matshakti.in',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: site?.address || 'New Delhi, India',
+        addressCountry: 'IN',
+      },
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+    });
 
     const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=3';
     const favLinks = document.querySelectorAll("link[rel*='icon']");
@@ -147,6 +195,6 @@ export function Seo({ page, title, description, image }) {
       link.href = favUrl;
       document.head.appendChild(link);
     }
-  }, [t, d, img, site?.favicon]);
+  }, [t, d, k, img, brandName, site, seo.defaultDescription]);
   return null;
 }

@@ -136,7 +136,7 @@ function SeoManager({ initial }) {
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5 max-w-2xl">
           <div className="flex items-center gap-2 mb-1.5">
             <div className="h-5 w-5 rounded-full bg-orange flex items-center justify-center text-[10px] font-black text-white shadow-xs">
-              J
+              M
             </div>
             <div className="text-[12px] text-[#202124] leading-none font-medium truncate">
               matshakti.in <span className="text-slate-400 font-normal">› {currentSlug || 'home'}</span>
@@ -226,6 +226,17 @@ function SeoManager({ initial }) {
               </div>
 
               <div>
+                <label className="label">Global SEO Keywords (comma-separated)</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="MatShakti, election campaign management, political consulting India, gram panchayat election strategy, booth management, voter survey"
+                  {...register('defaultKeywords')}
+                />
+                <p className="mt-1 text-[11px] text-muted">Used for search engine indexing across pages without custom keyword overrides.</p>
+              </div>
+
+              <div>
                 <label className="label">Default Social Share Thumbnail (OG Image)</label>
                 <FieldInput
                   f={{ name: 'ogImage', label: 'Social Share Image', type: 'image' }}
@@ -282,6 +293,15 @@ function SeoManager({ initial }) {
                       {...register(`${p.key}_desc`)}
                     />
                   </div>
+                  <div>
+                    <label className="label text-[11px]">Page Keywords (Optional)</label>
+                    <input
+                      type="text"
+                      className="input text-xs"
+                      placeholder={`e.g. ${p.title.toLowerCase()}, matshakti, election strategy`}
+                      {...register(`${p.key}_keywords`)}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -330,6 +350,15 @@ function SeoManager({ initial }) {
                       {...register(`${p.key}_desc`)}
                     />
                   </div>
+                  <div>
+                    <label className="label text-[11px]">Page Keywords (Optional)</label>
+                    <input
+                      type="text"
+                      className="input text-xs"
+                      placeholder={`e.g. ${p.title.toLowerCase()}, matshakti, political advisory`}
+                      {...register(`${p.key}_keywords`)}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -338,9 +367,15 @@ function SeoManager({ initial }) {
 
         {/* Global Save Action Bar */}
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-muted">
-            <ShieldCheck size={14} className="text-emerald-500" />
-            <span>Canonical tags and robots indexing auto-synchronized</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-emerald-500" />
+              <span>Canonical tags, JSON-LD schema,</span>
+            </span>
+            <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="font-mono font-semibold text-orange hover:underline">sitemap.xml</a>
+            <span>&amp;</span>
+            <a href="/robots.txt" target="_blank" rel="noreferrer" className="font-mono font-semibold text-orange hover:underline">robots.txt</a>
+            <span>active</span>
           </div>
 
           <button

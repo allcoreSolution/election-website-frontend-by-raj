@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+
+Sitemap: https://election-website-frontend-by-raj-gqrj.onrender.com/sitemap.xml
