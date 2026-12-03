@@ -179,7 +179,7 @@ export function Seo({ page, title, description, keywords, image }) {
       ...(sameAs.length > 0 ? { sameAs } : {}),
     });
 
-    const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=3';
+    const favUrl = site?.favicon ? assetUrl(site.favicon) : '/favicon.png?v=4';
     const favLinks = document.querySelectorAll("link[rel*='icon']");
     if (favLinks.length > 0) {
       favLinks.forEach((l) => {

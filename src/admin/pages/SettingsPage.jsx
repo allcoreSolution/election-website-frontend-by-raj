@@ -487,7 +487,7 @@ function SiteSettingsManager({ initial }) {
     name: 'MatShakti',
     subname: 'STRATEGY • CONNECT • EMPOWER',
     logo: '/matshakti-logo-light.png',
-    favicon: '/favicon.png?v=3',
+    favicon: '/favicon.png?v=4',
     phone: '+91 98765 43210',
     whatsapp: '+91 98765 43210',
     email: 'info@matshakti.in',
