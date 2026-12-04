@@ -158,6 +158,10 @@ export default function Services() {
                       src={activeService.image ? assetUrl(activeService.image) : getServiceImage(activeService)}
                       alt={getServiceTitle(activeService, lang)}
                       loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = getServiceImage({ slug: activeService.slug });
+                      }}
                       className="h-full w-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />

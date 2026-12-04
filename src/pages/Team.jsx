@@ -46,6 +46,7 @@ export default function Team() {
   const isHi = lang === 'hi';
   const { data, loading } = useFetch('/team?limit=100');
   const [filter, setFilter] = useState('all');
+  const [brokenPhotos, setBrokenPhotos] = useState({});
 
   const items = data?.items || [];
 
@@ -151,11 +152,12 @@ export default function Team() {
                         
                         {/* Portrait Image Header */}
                         <div className="relative h-64 w-full overflow-hidden bg-slate-100">
-                          {photoUrl ? (
+                          {photoUrl && !brokenPhotos[m._id || m.name] ? (
                             <img
                               src={photoUrl}
                               alt={m.name}
                               loading="lazy"
+                              onError={() => setBrokenPhotos((prev) => ({ ...prev, [m._id || m.name]: true }))}
                               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                             />
                           ) : (

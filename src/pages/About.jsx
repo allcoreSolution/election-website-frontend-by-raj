@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Target, 
@@ -27,6 +28,7 @@ export default function About() {
   const { about, site } = useSettings();
   const { t, lang } = useLang();
   const isHi = lang === 'hi';
+  const [brokenPhotos, setBrokenPhotos] = useState({});
   const team = useFetch('/team?limit=50');
   const services = useFetch('/services?limit=20');
   const leaders = team.data?.items?.filter((m) => m.leadership) || [];
@@ -366,8 +368,14 @@ export default function About() {
               <div key={m._id} className="card flex flex-col justify-between border-slate-200/90 shadow-sm transition hover:border-orange hover:shadow-md">
                 <div>
                   <div className="flex items-center gap-4 mb-4">
-                    {m.photo ? (
-                      <img src={assetUrl(m.photo)} alt={m.name} loading="lazy" className="h-16 w-16 rounded-2xl object-cover shadow-sm" />
+                    {m.photo && !brokenPhotos[m._id || m.name] ? (
+                      <img
+                        src={assetUrl(m.photo)}
+                        alt={m.name}
+                        loading="lazy"
+                        onError={() => setBrokenPhotos((prev) => ({ ...prev, [m._id || m.name]: true }))}
+                        className="h-16 w-16 rounded-2xl object-cover shadow-sm"
+                      />
                     ) : (
                       <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-navy to-[#18396d] text-xl font-extrabold text-white shadow-sm">
                         {m.name[0]}

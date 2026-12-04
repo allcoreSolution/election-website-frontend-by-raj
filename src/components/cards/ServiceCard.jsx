@@ -30,7 +30,11 @@ export default function ServiceCard({ s }) {
         <img 
           src={imgUrl} 
           alt={title} 
-          loading="lazy" 
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = getServiceImage({ slug: s.slug });
+          }}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
